@@ -1,0 +1,230 @@
+:root {
+    color-scheme: light;
+    --bg: #f7f6f2;
+    --ink: #30233f;
+    --surface: #fffefa;
+    --line: #cfc9d3;
+    --accent: #694294;
+}
+html[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #201b26;
+    --ink: #f4edf8;
+    --surface: #302838;
+    --line: #57495f;
+    --accent: #d1afea;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font:
+        16px/1.5 system-ui,
+        sans-serif;
+}
+main,
+header {
+    width: min(1020px, 92vw);
+    margin: auto;
+}
+header,
+.intro,
+.axis {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+header {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 23px;
+}
+header a,
+.intro label {
+    margin-left: auto;
+}
+a {
+    color: inherit;
+    font-size: 15px;
+}
+.intro {
+    margin: 38px 0 24px;
+}
+h1,
+h2,
+legend {
+    letter-spacing: -0.05em;
+    line-height: 1.04;
+}
+h1 {
+    font-size: clamp(42px, 7vw, 90px);
+    margin: 0;
+}
+h2 {
+    font-size: 32px;
+}
+.chart {
+    border-radius: 24px;
+    padding: clamp(20px, 4vw, 40px);
+    background: #d6c3ef;
+    color: #30233f;
+}
+.chart select {
+    float: right;
+}
+select,
+input,
+button {
+    font: inherit;
+}
+select,
+button,
+input[type='number'] {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 6px 10px;
+}
+button {
+    cursor: pointer;
+}
+#total {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 720;
+    letter-spacing: -0.06em;
+}
+#bars {
+    height: 150px;
+    display: flex;
+    gap: 2px;
+    align-items: stretch;
+}
+#bars button {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    display: flex;
+    align-items: end;
+}
+#bars i {
+    display: block;
+    width: 100%;
+    min-height: 2px;
+    background: #674582;
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation: rise 0.35s ease-out;
+}
+#bars button[aria-pressed='true'] i,
+#bars button:hover i {
+    background: #37471c;
+}
+.axis {
+    justify-content: space-between;
+    font-size: 13px;
+    margin-top: 8px;
+}
+#totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    margin: 20px 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+}
+#totals div {
+    background: var(--surface);
+    padding: 16px;
+}
+#totals strong {
+    display: block;
+    font-size: 24px;
+    letter-spacing: -0.045em;
+}
+.ledger,
+#settings {
+    margin: 32px 0;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+article {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+article p {
+    margin: 4px 0;
+}
+fieldset {
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+legend {
+    font-size: 21px;
+    font-weight: bold;
+}
+form label {
+    display: block;
+    margin: 10px 0;
+}
+input[type='number'] {
+    width: 100px;
+}
+#clear {
+    margin-top: 20px;
+}
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--accent);
+}
+@keyframes rise {
+    from {
+        transform: scaleY(0.04);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+    }
+}
+@media (max-width: 500px) {
+    .intro {
+        align-items: start;
+        flex-direction: column;
+    }
+    .intro label {
+        margin-left: 0;
+    }
+    .chart select {
+        float: none;
+        display: block;
+    }
+}
+
+#groups div {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) 2fr 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+#groups meter {
+    width: 100%;
+    accent-color: var(--accent);
+}

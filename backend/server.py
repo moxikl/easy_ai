@@ -6,7 +6,10 @@ from prompt_analyzer.score import score
 from estimate_token.estimate import calculate_ewk_dto
 
 
+from community import router as community_router
+
 app = FastAPI()
+app.include_router(community_router)
 
 app.add_middleware(
     CORSMiddleware,

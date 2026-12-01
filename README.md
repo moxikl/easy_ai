@@ -95,3 +95,21 @@ Launch the frontend locally to see it in your browser.</p>
 <blockquote>
   <p><strong>Note:</strong> Open the local URL (usually <code>http://localhost:3000</code> or similar) provided in your terminal to see the app in action!</p>
 </blockquote>
+
+## Chrome and Firefox extensions
+
+From `frontend`, run `npm ci` and `npm run build:extensions`. Both browser packages use the same EasyAI API as the website. The website build also generates the packages.
+
+- **Chrome** — Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and select `frontend/extension-dist/chrome`.
+- **Firefox 140+** — Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `frontend/extension-dist/firefox/manifest.json`. Firefox removes temporary add-ons when it restarts.
+- **Downloadable builds** — The ZIP files are in `frontend/public/downloads` and linked from the website's About page. These are developer builds.
+
+Open the EasyAI toolbar popup and enable ChatGPT, Claude or Gemini. Refresh any open chat after granting site access. When typing pauses for 850 ms, EasyAI sends the current prompt-field text to its configured API for quality scoring and resource estimates. Click the inline score for feedback. The extension stores site preferences locally. Turn a site off in the popup to stop draft analysis and remove the inline control.
+
+To use a different API, set `VITE_API_BASE_URL` to its full URL before building. The development website proxies API requests through Vite.
+
+## Community dashboard
+
+The website serves public daily totals at `/community`. Contributors opt in under the extension’s privacy settings. New measured submissions enter the public totals. A separate button lets participants contribute previously saved estimates. Historical drafts, site names and user identifiers are excluded. The extension retries pending uploads and the database deduplicates each submission. Dates use the UTC day of submission.
+
+The API uses a local SQLite file for development (override with `COMMUNITY_SQLITE_PATH`). Configure `COMMUNITY_DATABASE_URL` with a persistent PostgreSQL connection for a Vercel deployment. The API initializes its table and index on first use. Deploy the API and website before distributing the updated extension. For split local development, set `COMMUNITY_DEV_API` to the local backend origin when starting Vite.
