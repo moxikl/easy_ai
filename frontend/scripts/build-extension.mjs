@@ -38,7 +38,7 @@ const matches = Object.keys(sites).map((host) => 'https://' + host + '/*');
 const manifest = {
     manifest_version: 3,
     name: 'EasyAI Prompt Analyzer',
-    version: '1.7.1',
+    version: '1.7.2',
     incognito: 'not_allowed',
     description:
         'Check prompt quality and estimated resource use after sending on ChatGPT, Claude, and Gemini.',
