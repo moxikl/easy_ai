@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { checkHealth } from './api';
 
 export default function SiteHeader() {
-    const [online, setOnline] = useState(null);
+    const { pathname } = useLocation();
+    const analyzer = pathname === '/' || pathname === '/results';
+    const [status, setStatus] = useState('connecting');
     useEffect(() => {
         let active = true;
         async function poll() {
-            const ok = await checkHealth();
-            if (active) setOnline(ok);
+            const result = await checkHealth();
+            if (active) setStatus(result);
         }
         poll();
         const timer = setInterval(poll, 60000);
@@ -25,16 +27,17 @@ export default function SiteHeader() {
                     EasyAI
                 </NavLink>
                 <nav aria-label="Main navigation">
-                    <NavLink end to="/">
+                    <Link to="/" className={analyzer ? 'active' : undefined} aria-current={analyzer ? (pathname === '/' ? 'page' : 'location') : undefined}>
                         Analyzer
-                    </NavLink>
-                    <NavLink to="/community">Community</NavLink>
+                    </Link>
+                    <NavLink to="/community">Impact</NavLink>
                     <NavLink to="/metrics">Metrics</NavLink>
                     <NavLink to="/about">About</NavLink>
                 </nav>
                 <span className="service">
-                    <i data-online={online} />
-                    {online === null ? 'Connecting' : online ? 'Analyzer online' : 'Analyzer offline'}
+                    <i data-online={status === 'connecting' ? undefined : status === 'online'} />
+                    {{ connecting: 'Connecting', online: 'Analyzer online', offline: 'Analyzer offline',
+                        incompatible: 'API update required' }[status]}
                 </span>
             </div>
         </header>

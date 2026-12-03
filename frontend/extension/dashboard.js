@@ -1,18 +1,23 @@
-import { defaults, history, queueExisting, syncCommunity } from './history';
+import { number, fullNumber, energy, water, cost, carbon, scaleCeiling } from '../src/impactScale';
+import { defaults, history, setPreference, queueExisting, syncCommunity } from './history';
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (s) => document.querySelector(s);
 const form = $('form');
+$('#impact-link').href = EASYAI_SITE_ORIGIN + '/community';
 const metrics = {
     count: 'Prompts',
     input: 'Input tokens',
-    output: 'Estimated output tokens',
-    energy: 'Energy · Wh',
-    water: 'Water · L',
-    cost: 'Electricity · €',
-    price: 'API estimate · €',
-    hours: 'Manual equivalent · h',
+    output: 'Reply tokens',
+    energy: 'Energy',
+    water: 'Cooling water',
+    co2_kg: 'CO₂ from electricity',
+    searches_2009: 'Google searches (2009 energy equivalent)',
+    cost: 'Electricity cost',
+    price: 'API cost estimate',
+    hours: 'Manual equivalent',
 };
-const fmt = (n) => n.toLocaleString('en', { maximumSignificantDigits: 4 });
+const formatters = { energy, water, cost, co2_kg: carbon, price: cost, hours: (n) => number(n) + ' h' };
+const formatted = (value, metric) => (formatters[metric] ?? number)(value);
 const date = (d) => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 const key = (d) => new Date(d).toLocaleDateString('en-CA');
 function node(tag, text) {
@@ -24,19 +29,61 @@ for (const [id, title] of Object.entries(metrics)) $('#metric').add(new Option(t
 let selection = null,
     prefs = defaults,
     records = [];
+let visibleEntries = 50;
+const filterFields = ['site', 'topic'];
+function syncFilters() {
+    for (const field of filterFields) {
+        const select = $('#filter-' + field);
+        const previous = select.value;
+        const values = [...new Set(records.map((r) => r[field]).filter(Boolean))].sort();
+        select.length = 1;
+        for (const v of values) select.add(new Option(v.replaceAll('_', ' '), v));
+        if (values.length && records.some((r) => !r[field]))
+            select.add(new Option('Not recorded', '__missing'));
+        if ([...select.options].some((o) => o.value === previous)) select.value = previous;
+        select.disabled = !values.length;
+    }
+}
+function showView() {
+    const settings = location.hash === '#settings';
+    $('#activity').hidden = settings;
+    $('#settings').hidden = !settings;
+    for (const a of document.querySelectorAll('nav a')) {
+        if (a.hash === (settings ? '#settings' : '#activity')) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+    }
+}
+window.addEventListener('hashchange', showView);
+showView();
 const dark = matchMedia('(prefers-color-scheme:dark)');
 function draw() {
     document.documentElement.dataset.theme =
         prefs.theme === 'system' ? (dark.matches ? 'dark' : 'light') : prefs.theme;
-    const metric = $('#metric').value,
-        days = Number($('#period').value);
+    const metric = $('#metric').value;
+    const period = $('#period').value;
+    const oldest = records.reduce((t, r) => Math.min(t, r.at), Date.now());
+    const first = new Date();
+    if (period === 'all') {
+        first.setDate(first.getDate() - 6);
+        first.setTime(Math.min(first.getTime(), oldest));
+    } else first.setDate(first.getDate() - Number(period) + 1);
+    first.setHours(0, 0, 0, 0);
+    $('#history-status').textContent =
+        (prefs.collect ? 'Local history on' : 'Local history off') +
+        ' · ' +
+        records.length.toLocaleString() +
+        ' saved in this browser' +
+        (prefs.share ? ' · Community sharing on' : ' · Community sharing off');
     const buckets = new Map();
-    for (let i = days - 1; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
+    for (const d = new Date(first); d <= Date.now(); d.setDate(d.getDate() + 1)) {
         buckets.set(key(d), { at: d.getTime(), rows: [] });
     }
-    for (const row of records) buckets.get(key(row.at))?.rows.push(row);
+    const filters = filterFields.map((field) => [field, $('#filter-' + field).value]);
+    for (const row of records) {
+        if (filters.every(([field, value]) => !value || (row[field] || '__missing') === value))
+            buckets.get(key(row.at))?.rows.push(row);
+    }
+    if (!buckets.has(selection)) selection = null;
     const all = [...buckets.values()].flatMap((b) => b.rows);
     const sum = (rows, m) =>
         rows.reduce((s, r) => {
@@ -52,30 +99,47 @@ function draw() {
             ? prefs.minutes > 0
             : rows.some((r) => r.input !== undefined) &&
               (m !== 'price' || prefs.inputRate + prefs.outputRate > 0));
-    const display = (m, rows) => (available(m, rows) ? fmt(sum(rows, m)) : '—');
+    const display = (m, rows) => (available(m, rows) ? formatted(sum(rows, m), m) : '—');
     $('#total').textContent = display(metric, all);
+    $('#total').title = available(metric, all) ? fullNumber(sum(all, metric)) + ({ energy: ' Wh', water: ' L', co2_kg: ' kg CO₂', searches_2009: ' search equivalents', cost: ' €', price: ' €', hours: ' h' }[metric] || '') : '';
     const bars = $('#bars');
     bars.replaceChildren();
-    const max = Math.max(1e-12, ...[...buckets.values()].map((b) => sum(b.rows, metric)));
+    const max = scaleCeiling(Math.max(0, ...[...buckets.values()].map((b) => sum(b.rows, metric))));
+    $('#chart-limit').textContent = formatted(max, metric);
     for (const [id, b] of buckets) {
         const btn = node('button', '');
         btn.title = date(b.at) + ' · ' + display(metric, b.rows) + ' ' + metrics[metric];
         btn.setAttribute('aria-label', btn.title);
         btn.setAttribute('aria-pressed', String(selection === id));
-        const bar = node('i', '');
-        bar.style.height = (100 * sum(b.rows, metric)) / max + '%';
-        btn.append(bar);
+        const amount = sum(b.rows, metric);
+        if (amount > 0) {
+            const bar = node('i', '');
+            bar.style.height = (100 * amount) / max + '%';
+            btn.append(bar);
+        }
         btn.onclick = () => {
-            selection = id;
+            selection = selection === id ? null : id;
+            visibleEntries = 50;
             draw();
+            const index = [...buckets.keys()].indexOf(id);
+            bars.children[index].focus({ preventScroll: true });
         };
         bars.append(btn);
     }
     $('#first').textContent = date(buckets.values().next().value.at);
     const rows = selection ? buckets.get(selection)?.rows || [] : all;
+    $('#selected-day').textContent = selection
+        ? date(buckets.get(selection).at) + ' · ' + display(metric, rows) + ' ' + metrics[metric]
+        : 'Select a day to explore its prompts and estimates.';
     $('#totals').replaceChildren(
         ...Object.entries(metrics).map(([m, title]) => {
-            const el = node('div', title);
+            const el = node('button', title);
+            el.setAttribute('aria-pressed', String(m === metric));
+            el.onclick = () => {
+                $('#metric').value = m;
+                draw();
+                $('#totals button[aria-pressed="true"]').focus({ preventScroll: true });
+            };
             el.append(node('strong', display(m, rows)));
             return el;
         }),
@@ -94,7 +158,7 @@ function draw() {
             const line = node('div', '');
             const meter = document.createElement('meter');
             meter.min = 0;
-            meter.max = Math.max(1e-12, sum(rows, metric));
+            meter.max = sum(rows, metric) || 1;
             meter.value = sum(items, metric);
             meter.setAttribute('aria-label', name);
             line.append(
@@ -113,13 +177,14 @@ function draw() {
           rows.length +
           ' prompts have resource estimates.'
         : prefs.collect
-          ? 'No submissions in this period.'
-          : 'Enable local history below to start collecting.';
+          ? 'No submissions for this selection.'
+          : 'Local history is off. Open Privacy & settings to record future submissions.';
+    $('#more').hidden = rows.length <= visibleEntries;
     $('#entries').replaceChildren(
         ...rows
             .slice()
             .sort((a, b) => b.at - a.at)
-            .slice(0, 100)
+            .slice(0, visibleEntries)
             .map((r) => {
                 const el = node(
                     'article',
@@ -127,7 +192,7 @@ function draw() {
                         new Date(r.at).toLocaleString(),
                         r.site,
                         r.topic?.toLowerCase().replaceAll('_', ' '),
-                        r.input !== undefined ? fmt(r.input + r.output) + ' estimated tokens' : null,
+                        r.input !== undefined ? (r.input + r.output).toLocaleString() + (r.replyCounted ? ' tokens · reply counted' : ' tokens · predicted reply') : null,
                     ]
                         .filter(Boolean)
                         .join(' · '),
@@ -148,6 +213,8 @@ async function refresh() {
         if (el.type === 'checkbox') el.checked = value;
         else el.value = value;
     }
+    for (const name of ['site', 'text', 'topic']) form.elements[name].disabled = !prefs.collect;
+    syncFilters();
     $('#include-existing').disabled = !prefs.share;
     draw();
 }
@@ -158,23 +225,16 @@ form.onchange = async (e) => {
     const el = e.target;
     if (!el.reportValidity()) return;
     try {
-        await history(async (p) => {
-            const value =
-                el.type === 'checkbox'
-                    ? el.checked
-                    : typeof defaults[el.name] === 'number'
-                      ? Number(el.value)
-                      : el.value;
-            await api.storage.local.set({ preferences: { ...p, [el.name]: value } });
-            if (el.name === 'share' && !value) {
-                const keys = Object.keys(await api.storage.local.get(null)).filter((k) =>
-                    k.startsWith('share:'),
-                );
-                await api.storage.local.remove(keys);
-            }
-        });
+        const value =
+            el.type === 'checkbox'
+                ? el.checked
+                : typeof defaults[el.name] === 'number'
+                  ? Number(el.value)
+                  : el.value;
+        await setPreference(el.name, value);
         await refresh();
     } catch (err) {
+        await refresh();
         report(err);
     }
 };
@@ -188,8 +248,14 @@ $('#reset').onclick = () => {
     selection = null;
     draw();
 };
-$('#period').onchange = () => {
-    selection = null;
+for (const selector of ['#period', '#filter-site', '#filter-topic'])
+    $(selector).onchange = () => {
+        visibleEntries = 50;
+        selection = null;
+        draw();
+    };
+$('#more').onclick = () => {
+    visibleEntries += 50;
     draw();
 };
 $('#metric').onchange = draw;

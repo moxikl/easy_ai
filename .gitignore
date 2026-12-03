@@ -1,5 +1,5 @@
-backend/__pycache__
-backend/prompt_analyzer/__pycache__
-backend/estimate_token/__pycache__
+__pycache__/
+*.pyc
 backend/.venv
 backend/community.sqlite3*
+.env.vps

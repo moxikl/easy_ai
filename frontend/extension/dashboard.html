@@ -5,53 +5,104 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>EasyAI · Usage dashboard</title>
         <link rel="stylesheet" href="dashboard.css" />
+        <link rel="stylesheet" href="eu-funding.css" />
     </head>
     <body>
         <header>
-            <img src="icon48.png" width="32" height="32" alt="" /> <b>EasyAI</b
-            ><a href="#settings">Privacy & settings</a>
+            <img src="icon48.png" width="32" height="32" alt="" /> <b>EasyAI</b>
+            <nav aria-label="Dashboard">
+                <a href="#activity">Overview</a><a href="#settings">Privacy &amp; settings</a>
+            </nav>
         </header>
         <main>
-            <section class="intro">
-                <h1>Your AI usage.</h1>
-                <label
-                    >Past
-                    <select id="period">
-                        <option value="7">7 days</option>
-                        <option value="30">30 days</option>
-                        <option value="90">90 days</option>
-                    </select></label
-                >
-            </section>
-            <section class="chart">
-                <label for="metric">Activity by day</label
-                ><select id="metric"></select>
-                <div id="total"></div>
-                <div id="bars"></div>
-                <div class="axis"><span id="first"></span><span>Today</span></div>
-            </section>
-            <div id="totals"></div>
-            <section id="breakdown" hidden>
-                <h2>Usage breakdown</h2>
-                <label
-                    >Group by
-                    <select id="group">
-                        <option value="topic">Task category</option>
-                        <option value="site">Site</option>
-                    </select></label
-                >
-                <div id="groups"></div>
-            </section>
-            <section class="ledger">
-                <h2 id="heading">Recent prompts</h2>
-                <p id="coverage"></p>
-                <button id="reset" hidden>Show whole period</button>
-                <div id="entries"></div>
-            </section>
-            <section id="settings">
-                <h2>Privacy & settings</h2>
+            <div id="activity">
+                <section class="intro">
+                    <div>
+                        <h1>Your AI usage.</h1>
+                        <p id="history-status"></p>
+                    </div>
+                </section>
+                <div class="filters">
+                    <label
+                        >Time range<select id="period">
+                            <option value="all">All saved history</option>
+                            <option value="7">Last 7 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select></label
+                    >
+                    <label
+                        >Site<select id="filter-site">
+                            <option value="">All sites</option>
+                        </select></label
+                    >
+                    <label
+                        >Task category<select id="filter-topic">
+                            <option value="">All categories</option>
+                        </select></label
+                    >
+                </div>
+                <section class="chart">
+                    <label for="metric">Activity by day</label
+                    ><select id="metric"></select>
+                    <div id="total"></div>
+                    <small id="chart-limit"></small>
+                    <div class="chart-scroll"><div id="bars"></div></div>
+                    <div class="axis"><span id="first"></span><span>Today</span></div>
+                    <div class="day-detail">
+                        <span id="selected-day" aria-live="polite"></span
+                        ><button id="reset" hidden>Show whole period</button>
+                    </div>
+                </section>
+                <div id="totals"></div>
+                <section id="breakdown" hidden>
+                    <h2>Usage breakdown</h2>
+                    <label
+                        >Group by
+                        <select id="group">
+                            <option value="topic">Task category</option>
+                            <option value="site">Site</option>
+                        </select></label
+                    >
+                    <div id="groups"></div>
+                </section>
+                <section class="ledger">
+                    <h2 id="heading">Recent prompts</h2>
+                    <p id="coverage"></p>
+                    <div id="entries"></div>
+                    <button id="more" hidden>Show more prompts</button>
+                </section>
+            </div>
+            <section id="settings" hidden>
+                <h1>Privacy &amp; settings.</h1>
+                <a href="privacy.html" target="_blank" rel="noopener">Read the privacy policy</a>
                 <p>History stays in this browser. Inline scoring uses the EasyAI service on enabled sites.</p>
+                <p><a href="setup.html">Manage your Jev API key ↗</a></p>
                 <form>
+                    <fieldset>
+                        <legend>Local history</legend>
+                        <label
+                            ><input type="checkbox" name="collect" /> Save submission counts and resource
+                            estimates</label
+                        ><label><input type="checkbox" name="site" /> Include site name</label
+                        ><label><input type="checkbox" name="topic" /> Include task category</label
+                        ><label
+                            ><input type="checkbox" name="text" /> Save prompt text (up to 12,000 characters
+                            per entry)</label
+                        >
+                        <p>
+                            These choices apply to future submissions. Turn off local history to pause
+                            recording. Previously saved entries remain until they expire or you delete them.
+                        </p>
+                        <label
+                            >Keep history for
+                            <select name="days">
+                                <option value="7">7 days</option>
+                                <option value="30">30 days</option>
+                                <option value="90">90 days</option>
+                            </select></label
+                        >
+                    </fieldset>
                     <fieldset>
                         <legend>Community dashboard</legend>
                         <label
@@ -64,7 +115,7 @@
                             sharing is turned off.
                         </p>
                         <a
-                            href="https://easyai-prompt-analyzer.vercel.app/community"
+                            id="impact-link"
                             target="_blank"
                             rel="noreferrer"
                             >View community impact</a
@@ -75,26 +126,6 @@
                             </button>
                         </p>
                         <span id="upload-status" role="status"></span>
-                    </fieldset>
-                    <fieldset>
-                        <legend>Local history</legend>
-                        <label
-                            ><input type="checkbox" name="collect" /> Record submitted prompts and resource
-                            estimates</label
-                        ><label><input type="checkbox" name="site" /> Include site name</label
-                        ><label><input type="checkbox" name="topic" /> Include task category</label
-                        ><label
-                            ><input type="checkbox" name="text" /> Save prompt text (up to 12,000 characters
-                            per entry)</label
-                        >
-                        <label
-                            >Keep history for
-                            <select name="days">
-                                <option value="7">7 days</option>
-                                <option value="30">30 days</option>
-                                <option value="90">90 days</option>
-                            </select></label
-                        >
                     </fieldset>
                     <fieldset>
                         <legend>Estimation assumptions</legend>
@@ -125,6 +156,7 @@
             </section>
             <p id="error" role="alert"></p>
         </main>
+        <!-- EU funding notice -->
         <script src="dashboard.js"></script>
     </body>
 </html>

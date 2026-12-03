@@ -2,18 +2,64 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <title>EasyAI site settings</title>
+        <title>EasyAI · Home</title>
         <link rel="stylesheet" href="popup.css" />
+        <link rel="stylesheet" href="eu-funding.css" />
     </head>
     <body>
-        <header><img src="icon48.png" alt="" width="29" height="29" /><strong>EasyAI</strong></header>
+        <header>
+            <img src="icon48.png" alt="" width="30" height="30" /><strong>EasyAI</strong
+            ><a href="dashboard.html#settings" target="_blank">All settings ↗</a>
+        </header>
         <main>
-            <h1>Inline analysis</h1>
-            <p>Enable a site to send its prompt drafts to the EasyAI analyzer after you pause typing.</p>
-            <div id="sites"></div>
-            <p><a href="dashboard.html" target="_blank">Usage dashboard &amp; privacy settings ↗</a></p>
+            <section class="summary">
+                <h1>Your activity</h1>
+                <div class="week">
+                    <div><strong id="count">—</strong><span>prompts in the last 7 days</span></div>
+                    <div id="week-bars" role="img" aria-label="Prompts over the last seven days"></div>
+                </div>
+                <a class="open" href="dashboard.html" target="_blank">Explore my dashboard <span>↗</span></a>
+            </section>
+            <a class="jev-connection" href="setup.html" target="_blank"><strong>Jev API key</strong><span id="jev-link-label">Set up Jev ↗</span></a>
+            <section>
+                <h2>Privacy controls</h2>
+                <label
+                    ><span>Local history<small>Save counts and estimates in this browser.</small></span
+                    ><input id="collect" type="checkbox" disabled
+                /></label>
+                <label
+                    ><span>Keep prompt text<small>Store the words of future submissions locally.</small></span
+                    ><input id="text" type="checkbox" disabled
+                /></label>
+                <div class="community-setting">
+                    <label for="share">
+                        <span>Community totals<small>Send counts, estimates, UTC day and a random receipt ID to EasyAI for public totals.</small></span>
+                        <input id="share" type="checkbox" disabled />
+                    </label>
+                    <button type="button" id="sync-impact" hidden>
+                        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16.5 8a6.8 6.8 0 0 0-11.4-3L3 7m0-4v4h4M3.5 12a6.8 6.8 0 0 0 11.4 3l2.1-2m0 4v-4h-4"/>
+                        </svg>
+                        <span>Sync now</span>
+                    </button>
+                    <p id="sync-status" role="status"></p>
+                </div>
+            </section>
+            <details>
+                <summary>Sites with inline analysis</summary>
+                <p>
+                    When you enable a site, EasyAI sends each submitted prompt to its server to estimate resource use.
+                    With a Jev key connected, EasyAI also forwards the prompt and your key to TypeSafe in the US for scoring.
+                    A manual review sends the draft or chat excerpt you choose.
+                </p>
+                <div id="sites"></div>
+            </details>
+            <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> ·
+            <a href="impressum.html" target="_blank" rel="noopener" lang="de">Impressum</a>
             <p id="notice" role="status"></p>
         </main>
+        <!-- EU funding notice -->
         <script src="popup.js"></script>
     </body>
 </html>

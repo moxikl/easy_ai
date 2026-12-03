@@ -1,21 +1,13 @@
+import re
 import spacy
 import tiktoken
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 
+from .resources import PROFILE_ID, resources
+
 _nlp = spacy.load("en_core_web_sm")
-
-
-WATER_PER_TOKEN_ML = 7.5
-ENERGY_PRICE_KWH   = 0.15   
-
-MODEL_CONFIG = {
-    "llama3_70b_real": {
-        "E_token": 0.4,  
-        "C_Q":     70.0, 
-    }
-}
 
 
 class TaskType(Enum):
@@ -26,6 +18,7 @@ class TaskType(Enum):
     CREATIVE_WRITING = (2.0, 5.0)
     TRANSLATION      = (0.9, 1.1)
     ANALYSIS         = (1.0, 2.0)
+    UNCLASSIFIED     = (1.0, 1.0)
 
 
 def estimate_output_tokens(input_tokens: int, task_type: TaskType) -> int:
@@ -83,7 +76,29 @@ TASK_SIGNALS: dict = {
 }
 
 
+# Common Russian instructions and inflected subjects. An explicit action takes
+# precedence over a subject mentioned in the material (e.g. "переведи рассказ").
+RUSSIAN_SIGNALS = {
+    TaskType.CODE_GENERATION: (r"реализу\w*|запрограммиру\w*|отрефактор\w*|отла(?:дь|дить)\w*", r"функци\w*|код(?:а|ом|е)?|скрипт\w*|алгоритм\w*|программ[ауые]|массив\w*"),
+    TaskType.SUMMARIZATION: (r"сократ\w*|резюмиру\w*|обобщи\w*|перескаж\w*|подытож\w*", r"резюме|конспект\w*|выжимк\w*|тезис\w*|кратк\w*\s+содержани\w*"),
+    TaskType.TRANSLATION: (r"перевед\w*|перевест\w*", r"перевод\w*"),
+    TaskType.CREATIVE_WRITING: (r"сочин\w*|придум\w*", r"рассказ\w*|истори[яюи]|стих\w*|сказк\w*|сценари\w*|письм\w*"),
+    TaskType.ANALYSIS: (r"проанализиру\w*|анализиру\w*|сравни\w*|сопостав\w*|оцени\w*", r"анализ\w*|сравнени\w*|различи\w*"),
+    TaskType.QUESTION_ANSWER: (r"объясни\w*|поясни\w*|ответь\w*|расскажи\w*", r"почему|зачем|когда|что\s+такое"),
+}
+
+
 def detect_task_type(prompt: str) -> tuple:
+    if re.search(r"[а-яё]", prompt, re.IGNORECASE):
+        words = prompt.casefold()
+        scores = {
+            task: 4 * bool(re.search(rf"\b(?:{action})\b", words))
+                  + bool(re.search(rf"\b(?:{subject})\b", words))
+            for task, (action, subject) in RUSSIAN_SIGNALS.items()
+        }
+        best = max(scores, key=scores.get)
+        if scores[best]:
+            return best, scores
     doc = _nlp(prompt.lower())
 
     verb_lemmas = {
@@ -112,7 +127,7 @@ def detect_task_type(prompt: str) -> tuple:
 
     best_task = max(scores, key=lambda t: scores[t])
     if scores[best_task] == 0:
-        best_task = TaskType.QUESTION_ANSWER
+        best_task = TaskType.UNCLASSIFIED
 
     return best_task, scores
 
@@ -133,47 +148,36 @@ class AIResourceResponseDTO:
     water_liters:  float
     costs_euro:    float
 
+    co2_kg:        float
+    searches_2009: float
+
     timestamp:     str = field(default_factory=lambda: datetime.now().isoformat())
 
 
 def calculate_ewk_dto(
     prompt:    str,
-    model_key: str = "llama3_70b_real",
+    output_tokens: int | None = None,
 ) -> AIResourceResponseDTO:
-    """
-    API'den gelen prompt'u alır, enerji & kaynak tüketimini hesaplar.
-
-    Args:
-        prompt:    Kullanıcının gönderdiği metin
-        model_key: Kullanılacak model konfigürasyonu (varsayılan: llama3_70b_real)
-
-    Returns:
-        AIResourceResponseDTO
-    """
-    config = MODEL_CONFIG[model_key]
-
     task_type, scores = detect_task_type(prompt)
 
     encoding = tiktoken.encoding_for_model("gpt-4o")
-    t_in  = len(encoding.encode(prompt))
-    t_out = estimate_output_tokens(t_in, task_type)
+    t_in  = len(encoding.encode_ordinary(prompt))
+    t_out = estimate_output_tokens(t_in, task_type) if output_tokens is None else output_tokens
     total = t_in + t_out
 
-    joule_total = total * config["E_token"] * config["C_Q"]
-    ewk_wh      = joule_total / 3600
-
-    water_l = (total * WATER_PER_TOKEN_ML) / 1000
-    costs   = (ewk_wh / 1000) * ENERGY_PRICE_KWH
+    impact = resources(t_in, t_out)
 
     return AIResourceResponseDTO(
-        model_id     = model_key,
+        model_id     = PROFILE_ID,
         task_type    = task_type.name,
         task_scores  = {t.name: round(s, 2) for t, s in scores.items()},
         tokens_in    = t_in,
         tokens_out   = t_out,
         total_tokens = total,
-        ewk_wh       = round(ewk_wh,     4),
-        joule_total  = round(joule_total, 2),
-        water_liters = round(water_l,     4),
-        costs_euro   = round(costs,       6),
+        ewk_wh       = impact["energy"],
+        joule_total  = impact["energy"] * 3600,
+        water_liters = impact["water"],
+        costs_euro   = impact["cost"],
+        co2_kg       = impact["co2_kg"],
+        searches_2009 = impact["searches_2009"],
     )

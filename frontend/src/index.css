@@ -8,13 +8,18 @@
 :root {
     font-family: 'Bricolage Grotesque', Arial, sans-serif;
     color: #30233f;
-    background: #f7f6f2;
+    --desk: #f7f5ef;
+    background: var(--desk);
     font-synthesis: none;
     --ink: #30233f;
     --muted: #665f6c;
     --line: #d9d5d9;
     --iris: #c6a6ed;
     --light: #fffefa;
+    --paper-edge: #c9c1cb;
+    --plum: #473153;
+    --lavender: #e7d9f4;
+    --sage: #dfedcf;
     --lime: #e5fc8e;
 }
 * {

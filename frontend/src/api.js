@@ -1,8 +1,11 @@
-import { analyzePrompt } from './analysis-client';
+import { extensionJev, websiteKey } from './website-jev';
+import { requestJevReview, verifyJevKey } from './jev-client';
+import { profileId, resources } from './resourceProfile';
+import { analyzePrompt, scorePrompt } from './analysis-client';
 
 const base = import.meta.env.DEV
     ? '/easyai-api'
-    : (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+    : (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
 
 export async function checkHealth() {
     try {
@@ -10,18 +13,40 @@ export async function checkHealth() {
             cache: 'no-store',
             signal: AbortSignal.timeout(12000),
         });
-        return response.ok && (await response.json()).status === 'ok';
+        if (!response.ok) return 'offline';
+        const health = await response.json();
+        if (health.status !== 'ok') return 'offline';
+        return health.api_version === 2 ? 'online' : 'incompatible';
     } catch {
-        return false;
+        return 'offline';
     }
 }
 
-export function fetchAllData(prompt) {
-    return analyzePrompt(base, prompt, AbortSignal.timeout(30000));
+export function fetchAllData(prompt, outputTokens, keySource) {
+    const score = (text, signal) => keySource === 'extension'
+        ? extensionJev('score-submission', { prompt: text })
+        : scorePrompt(base, text, signal, websiteKey(), true);
+    return analyzePrompt(base, prompt, AbortSignal.timeout(30000), outputTokens, score);
 }
 
 export async function fetchCommunity(days, signal) {
     const response = await fetch(base + '/community/summary?days=' + days, { signal, cache: 'no-store' });
     if (!response.ok) throw new Error('Community totals unavailable');
-    return response.json();
+    const data = await response.json();
+    // Older community services return the original estimates as well as token counts.
+    if (data.profile_id !== profileId) {
+        for (const row of [data.totals, ...data.daily]) Object.assign(row, resources(row.input, row.output));
+    }
+    return data;
 }
+
+export function communityApiUrl() {
+    return new URL(base, window.location.origin).href.replace(/\/+$/, '');
+}
+
+export function fetchJevReview(mode, text, keySource) {
+    return keySource === 'extension' ? extensionJev('jev-review', { mode, text })
+        : requestJevReview(base, mode, text, websiteKey());
+}
+
+export const verifyWebsiteKey = key => verifyJevKey(base, key);

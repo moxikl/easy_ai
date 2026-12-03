@@ -1,0 +1,46 @@
+.jev-dialog {
+    width: min(460px, calc(100% - 28px)); max-height: 90dvh; padding: 0;
+    border: 1px solid #6c5a77; border-radius: 22px; background: #fffdf8; color: #30233f;
+    box-shadow: 0 18px 70px #30233f35; overflow-y: auto;
+}
+.jev-dialog::backdrop { background: #25172f65; }
+.jev-dismiss {
+    position: absolute; top: 16px; right: 16px; border: 0; background: transparent;
+    color: #594966; font: inherit; font-size: 24px; width: 36px; height: 36px; border-radius: 100%; cursor: pointer;
+}
+.jev-setup { padding: clamp(24px, 5vw, 36px); color: #30233f; text-align: left; }
+.jev-setup * { box-sizing: border-box; }
+.jev-setup h2 { margin: 14px 0 6px; font-size: 34px; line-height: 1.05; letter-spacing: -.055em; }
+.jev-setup h3 { margin: 0; font-size: 17px; line-height: 1.4; letter-spacing: -.025em; }
+.jev-setup p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: #655b6b; }
+.jev-setup .jev-intro { font-size: 16px; }
+.jev-key-mark {
+    display: grid; place-items: center; width: 48px; height: 44px; border: 1px solid #887198;
+    border-radius: 13px 15px 13px 5px; background: #e8d9f4; color: #473153; transform: rotate(-4deg);
+}
+.jev-key-mark.is-connected { background: #e1efc9; border-color: #93aa78; color: #305736; }
+.jev-steps { list-style: none; padding: 0; margin: 24px 0 0; counter-reset: step; }
+.jev-steps > li { position: relative; display: grid; grid-template-columns: 25px minmax(0,1fr); gap: 12px; counter-increment: step; }
+.jev-steps > li::before {
+    content: counter(step); display: grid; place-items: center; align-self: start;
+    width: 25px; height: 25px; border-radius: 50%; color: #594265; background: #eee6f4; font-weight: 700; font-size: 13px;
+}
+.jev-steps > li + li { margin-top: 21px; }
+.jev-setup a, .jev-key-tools button { color: #694294; font: inherit; font-weight: 650; text-underline-offset: 3px; }
+.jev-setup a { display: inline-block; margin-top: 7px; }
+.jev-key-input { display: flex; align-items: center; margin: 9px 0; border: 1px solid #ad9bb8; border-radius: 10px; background: white; }
+.jev-key-input:focus-within { outline: 2px solid #795598; outline-offset: 1px; }
+.jev-key-input input { min-width: 0; flex: 1; font: inherit; background: transparent; padding: 11px 12px; color: #30233f; border: 0; outline: 0; }
+.jev-key-input button, .jev-key-tools button { border: 0; background: none; padding: 7px; cursor: pointer; }
+.jev-key-input button { color: #60476c; font: inherit; font-size: 13px; font-weight: 650; }
+.jev-remember { display: flex; align-items: center; gap: 7px; font-size: 14px; margin: 12px 0 6px; cursor: pointer; }
+.jev-remember input { margin: 0; accent-color: #634383; }
+.jev-setup .jev-primary { display: block; width: 100%; margin-top: 17px; padding: 11px 16px; background: #473153; border: 0; border-radius: 11px; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+.jev-setup .jev-primary:disabled { background: #e7e1eb; color: #615869; cursor: default; }
+.jev-key-tools { display: flex; gap: 12px; margin-top: 16px; }
+.jev-key-tools button { padding: 4px 0; font-size: 14px; text-decoration: underline; }
+.jev-setup .jev-error { color: #99343e; font-weight: 600; margin-top: 9px; }
+@media (prefers-reduced-motion: no-preference) {
+    .jev-dialog[open], .is-connected { animation: jev-enter .19s ease-out; }
+    @keyframes jev-enter { from { opacity: .4; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+}

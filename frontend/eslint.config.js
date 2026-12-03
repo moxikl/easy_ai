@@ -6,7 +6,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   globalIgnores(['dist', 'extension-dist']),
-  { files: ['extension/*.js'], languageOptions: { globals: { EASYAI_API_URL: 'readonly' } } },
+  { files: ['extension/*.{js,jsx}'], languageOptions: { globals: { EASYAI_SITE_ORIGIN: 'readonly', EASYAI_API_URL: 'readonly', EASYAI_REVIEW_URL: 'readonly', EASYAI_COMMUNITY_URL: 'readonly' } } },
   { files: ['vite.config.js'], languageOptions: { globals: globals.node } },
   {
     files: ['**/*.{js,jsx}'],

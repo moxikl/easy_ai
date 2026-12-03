@@ -1,48 +1,12 @@
-# Technical Report: Environmental and Economic Impact of LLMs (2025/2026)
+# Water, electricity emissions and cost
 
-This report outlines the calculation methods for the water footprint and energy costs associated with Large Language Model (LLM) inference, based on current scientific benchmarks.
+These estimates use the [text inference energy model](EnergyUsageFromLLM.MD). They combine reference scenarios from different sources. The actual data centre, electricity mix, water source and tariff for a draft are unknown.
 
----
+| Quantity | Calculation | Scope |
+| --- | --- | --- |
+| Cooling water (L) | kWh × (0.26 / 0.24) | On-site freshwater consumption. The ratio comes from rounded median Gemini values of 0.26 mL and 0.24 Wh in May 2025. It is an effective rate per total Wh, distinct from WUE per IT kWh. Electricity generation and manufacturing water are excluded. [Google research, sections 3.3 and 4.2](https://arxiv.org/html/2508.15734v1) |
+| Electricity emissions (kg CO₂) | kWh × 0.394 | Example using US delivered electricity, including grid losses, based on eGRID 2022. Excludes embodied emissions and other greenhouse gases. [EPA electricity-used calculation](https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references) |
+| Electricity cost (€) | kWh × 0.15 | Illustrative tariff. Energy procurement contracts and local tariffs vary. |
+| API cost, when rates are entered in the extension (€) | (input × input rate + output × output rate) / 1,000,000 | User-supplied prices per million tokens. Provider billing can also account for cached tokens, tools and discounts. |
 
-## 1. Water Consumption per Token (Direct & Indirect)
-
-To calculate the water footprint, we utilize a conservative baseline derived from the leading research in AI sustainability. While modern efficiency measures vary, we apply a standard value of **0.5 ml per token** to account for both direct cooling and indirect water usage.
-
-### The Calculation Formula
-To determine the total water impact for any given AI interaction or project:
-
-$$Water\,Consumption\,(ml) = Total\,Tokens \times 0.5\,ml$$
-
-### Scientific Reference
-* **Source:** Li, P., Yang, J., Islam, M. A., & Ren, S. (2023/2025 update). *Making AI Less "Thirsty": Uncovering and Addressing the Secret Water Footprint of AI Models*.
-* **Context:** This value represents the "Water Usage Effectiveness" (WUE). It includes the water evaporated for cooling servers on-site (Scope 1) and the water consumed during electricity generation (Scope 2).
-
-> **Example:** A response containing 1,000 tokens results in a consumption of 500 ml of water—equivalent to a standard 0.5L water bottle.
-
----
-
-## 2. Electricity Cost Analysis and Calculation
-
-The operational costs of AI infrastructure are primarily driven by energy consumption. Costs are calculated based on the energy required for inference multiplied by the global industrial average electricity price.
-
-### The Cost Formula
-Based on global data center pricing trends for 2025/2026, we utilize the following formula:
-
-$$Total\,Cost\,(€) = Energy\,Consumed\,(kWh) \times 0.15\,€/kWh$$
-
-### Price Benchmark (2025/2026 Status)
-The value of **€0.15 per kWh** is a reliable global average for the industrial sector. While prices in regions like the EU (approx. €0.21 - €0.30) are higher, the global average is balanced by lower rates in North America (approx. €0.12) and the Middle East/Nordics (approx. €0.10).
-
-| Region | Avg. Industrial Electricity Price |
-| :--- | :--- |
-| **Global AI Data Center Average** | **€0.15 / kWh** |
-| North America | ~ €0.12 / kWh |
-| European Union (Average) | ~ €0.21 / kWh |
-
-### Data Sources for Electricity Pricing
-* **IEA (International Energy Agency):** *Electricity 2025/2026 Analysis and Forecast*.
-* **GlobalPetrolPrices (2025):** *Global Industrial Electricity Price Index*.
-* **EESI (2026):** *Data Center Power Demands and Energy Rate Trends*.
-
----
-*Generated on: March 6, 2026*
+For 100 input and 500 output tokens the model gives 0.321 Wh. That implies approximately 0.35 mL of cooling water, 0.13 g of electricity-related CO₂ and €0.000048 at the illustrative tariff. Community and local history estimates are recalculated from saved input and output counts. The agent skill also shows a private scenario treating all reported input as uncached. Community totals include only token counts from agent exports.

@@ -1,10 +1,14 @@
+import { createJevPanel } from './jev-panel';
 import { sites, siteKey } from './sites';
 import { resourceMetrics } from '../src/analysis-client';
 import styles from './inline.css';
+import { observeReply } from './observe-reply';
+import { estimateAnalysis } from '../src/resourceProfile';
 
 const extension = globalThis.browser ?? globalThis.chrome;
 
-const { selector } = sites[location.hostname];
+const site = sites[location.hostname];
+const { selector } = site;
 const key = siteKey(location.hostname);
 const host = document.createElement('div');
 host.setAttribute('data-easyai-inline', '');
@@ -37,136 +41,94 @@ let enabled = false;
 let expanded = false;
 let composing = false;
 let frame = 0;
-let timer;
-let generation = 0;
-let inFlight = false;
-let draft = '';
-let state = 'empty';
-let result;
+let lastTurn;
+const watchers = new Set();
+const jev = createJevPanel(site, readDraft, element);
+const feedback = element('div', 'sent-report');
+panel.append(jev.section, feedback);
+let chatPath = location.pathname;
 
-function render() {
-    const score = result && Math.round(result.scoreData.score * 100);
-    chip.textContent =
-        state === 'ready'
-            ? 'EasyAI · ' + score + '/100'
-            : state === 'loading'
-              ? 'EasyAI · Checking…'
-              : state === 'error'
-                ? 'EasyAI · Retry'
-                : 'EasyAI';
-    chip.setAttribute('aria-expanded', String(expanded));
-    panel.hidden = !expanded;
-    panel.replaceChildren();
-    if (!expanded) return;
-    if (state !== 'ready') {
-        const text = {
-            empty: 'Start a prompt to see its score.',
-            typing: 'Your score updates after you pause.',
-            loading: 'Checking this draft…',
-            error: 'The analyzer could not finish this draft.',
-        };
-        panel.append(element('h2', 'title', 'Prompt feedback'), element('p', '', text[state]));
-        if (state === 'error') {
-            const retry = element('button', 'retry', 'Try again');
-            retry.onclick = () => schedule(true);
-            panel.append(retry);
-        }
-        return;
-    }
-    panel.append(
-        element('h2', 'title', 'Prompt quality'),
-        element('div', 'score', score + '/100'),
-        element('p', 'rating', result.scoreData.label),
-    );
-    const task = result.analysisData.task_type;
-    const multiStep =
-        /\b(prove|debug|trade.?offs?|contradictions?|audit)\b|докажи|противореч|отлад|компромисс/i.test(
-            draft,
-        );
-    const reason =
-        multiStep || task === 'ANALYSIS'
-            ? [
-                  'Reasoning model · deeper thinking',
-                  'The task involves comparing evidence or checking several steps.',
-              ]
-            : [
-                  'Fast general model · standard thinking',
-                  'Try a fast response first for this ' +
-                      (task || 'general').toLowerCase().replaceAll('_', ' ') +
-                      ' task.',
-              ];
-    panel.append(element('strong', '', reason[0]), element('p', '', reason[1]));
-    const tips = element('ul');
-    for (const tip of result.scoreData.tips) tips.append(element('li', '', tip));
-    panel.append(tips.childElementCount ? tips : element('p', '', 'No improvement tips for this draft.'));
-    panel.append(element('strong', '', 'Estimated resources'));
-    const values = element('dl');
-    for (const [label, value] of resourceMetrics(result.analysisData)) {
-        values.append(element('dt', '', label), element('dd', '', value));
-    }
-    panel.append(values);
+function showTurn(turn, counts, counted) {
+    if (!enabled || turn !== lastTurn || turn.path !== location.pathname || !counts) return;
+    turn.analysis = estimateAnalysis(counts);
+    turn.counted = counted;
+    render();
 }
 
-function invalidate() {
-    generation++;
-    clearTimeout(timer);
-    if (inFlight) extension.runtime.sendMessage({ type: 'cancel' }).catch(() => {});
-    inFlight = false;
-    result = undefined;
+function render() {
+    const turn = lastTurn?.path === location.pathname ? lastTurn : null;
+    const score = turn?.score && Math.round(turn.score.score * 100);
+    chip.textContent = turn?.score ? (turn.score.scorer === 'rules' ? 'EasyAI' : 'Jev') + ' · ' + score + '/100' :
+        turn?.keyRequired ? 'Connect Jev' : turn?.error ? 'Jev · Unavailable' : turn?.pending ? 'Jev · Scoring…' : 'EasyAI';
+    chip.setAttribute('aria-expanded', String(expanded));
+    panel.hidden = !expanded;
+    feedback.replaceChildren();
+    jev.update();
+    if (!expanded) return;
+    if (!turn) return;
+    const summary = element('div', 'sent-summary');
+    summary.append(element('strong', '', 'Last sent'), element('strong', 'sent-score',
+        turn.score ? score + '/100' : turn.pending ? 'Scoring…' : 'Awaiting score'));
+    feedback.append(summary);
+    if (turn.error) feedback.append(element('p', '', turn.error));
+    if (turn.score?.tips.length) feedback.append(element('p', '', turn.score.tips[0]));
+    if (turn.analysis || turn.score?.tips.length > 1) {
+        const details = element('details', 'explanation');
+        details.append(element('summary', '', 'Report details'));
+        for (const tip of turn.score?.tips.slice(1) || []) details.append(element('p', '', tip));
+        if (turn.analysis) {
+            const { tokens_in, tokens_out } = turn.analysis;
+            details.append(element('strong', '', turn.counted ? 'Completed reply' : 'Expected reply'),
+                element('p', '', tokens_in.toLocaleString() + ' input + ' + tokens_out.toLocaleString()
+                + (turn.counted ? ' reply tokens' : ' predicted reply tokens')));
+            const values = element('dl');
+            for (const [label, value] of resourceMetrics(turn.analysis)) {
+                values.append(element('dt', '', label), element('dd', '', value));
+            }
+            details.append(values);
+        }
+        feedback.append(details);
+    }
 }
 
 function readDraft() {
     return (editor?.value ?? editor?.innerText ?? '').trim();
 }
 
-function schedule(force = false) {
-    if (!enabled || composing || !editor) return;
-    const text = readDraft();
-    if (!force && text === draft) return;
-    invalidate();
-    draft = text;
-    state = text ? 'typing' : 'empty';
-    render();
-    if (!text) return;
-    const version = generation;
-    timer = setTimeout(async () => {
-        if (!editor?.isConnected || readDraft() !== text) return;
-        state = 'loading';
-        inFlight = true;
-        render();
-        try {
-            const reply = await extension.runtime.sendMessage({ type: 'analyze', prompt: text });
-            if (version !== generation || readDraft() !== text) return;
-            if (!reply?.result) throw new Error('Unavailable');
-            result = reply.result;
-            state = 'ready';
-        } catch {
-            if (version !== generation) return;
-            state = 'error';
-        } finally {
-            if (version === generation) {
-                inFlight = false;
-                render();
-            }
-        }
-    }, 850);
+function position(rect) {
+    const margin = 8;
+    const gap = 6;
+    const chipHeight = chip.getBoundingClientRect().height;
+    const spaceAbove = Math.max(0, rect.top - margin);
+    const spaceBelow = Math.max(0, innerHeight - rect.bottom - margin);
+    const below = spaceAbove < chipHeight + gap + 65 && spaceBelow > spaceAbove;
+    const anchor = below
+        ? Math.min(innerHeight - margin - chipHeight, Math.max(margin, rect.bottom + gap))
+        : Math.max(margin + chipHeight, Math.min(innerHeight - margin, rect.top - gap));
+
+    host.style.right = Math.max(margin, Math.min(innerWidth - widget.getBoundingClientRect().width - margin, innerWidth - rect.right)) + 'px';
+    host.style.top = below ? anchor + 'px' : 'auto';
+    host.style.bottom = below ? 'auto' : innerHeight - anchor + 'px';
+    widget.style.flexDirection = below ? 'column-reverse' : 'column';
+    const panelSpace = below ? innerHeight - margin - anchor - chipHeight - gap : anchor - margin - chipHeight - gap;
+    host.style.setProperty('--panel-height', Math.max(0, Math.min(340, panelSpace)) + 'px');
 }
 
-function position(rect) {
-    const below = rect.top < 70 && innerHeight - rect.bottom > rect.top;
-    host.style.right = Math.max(8, Math.min(innerWidth - 120, innerWidth - rect.right)) + 'px';
-    host.style.top = below ? Math.max(4, rect.bottom + 5) + 'px' : 'auto';
-    host.style.bottom = below ? 'auto' : Math.max(4, innerHeight - rect.top + 5) + 'px';
-    widget.style.flexDirection = below ? 'column-reverse' : 'column';
-    host.style.setProperty(
-        '--panel-height',
-        Math.min(340, Math.max(65, (below ? innerHeight - rect.bottom : rect.top) - 45)) + 'px',
-    );
-}
+const editorResizeObserver = new ResizeObserver(requestRefresh);
 
 function refresh() {
     frame = 0;
     if (!enabled) return;
+    if (chatPath !== location.pathname) {
+        chatPath = location.pathname;
+        jev.reset();
+        render();
+    }
+    if (lastTurn && lastTurn.path !== location.pathname) {
+        if (site.newChat.test(lastTurn.path) && !site.newChat.test(location.pathname)) lastTurn.path = location.pathname;
+        else lastTurn = null;
+        render();
+    }
     const visible = (node) => {
         const rect = node.getBoundingClientRect();
         return (
@@ -179,12 +141,11 @@ function refresh() {
     };
     const next = Array.from(document.querySelectorAll(selector)).find(visible) || null;
     if (next !== editor) {
-        invalidate();
+        editorResizeObserver.disconnect();
         editor = next;
-        draft = '';
+        if (editor) editorResizeObserver.observe(editor);
         expanded = false;
         composing = false;
-        state = 'empty';
         render();
     }
     if (!editor) {
@@ -193,7 +154,7 @@ function refresh() {
     }
     if (!host.isConnected) document.body.append(host);
     position(editor.getBoundingClientRect());
-    schedule();
+    jev.update();
 }
 
 function requestRefresh() {
@@ -214,16 +175,29 @@ function setEnabled(value) {
         });
         refresh();
     } else {
+        jev.reset();
         observer.disconnect();
-        invalidate();
+        for (const stop of watchers) stop();
+        lastTurn = null;
+        candidate = null;
+        editorResizeObserver.disconnect();
         host.remove();
         editor = null;
-        draft = '';
     }
 }
+async function refreshKeyStatus() {
+    if (!expanded || !enabled) return;
+    try {
+        const reply = await extension.runtime.sendMessage({ type: 'jev-status' });
+        if (typeof reply?.result === 'boolean') jev.setNeedsKey(!reply.result);
+    } catch { /* The next review reports a disconnected extension. */ }
+}
+window.addEventListener('focus', refreshKeyStatus);
 chip.onclick = () => {
     expanded = !expanded;
+    refreshKeyStatus();
     render();
+    if (editor) position(editor.getBoundingClientRect());
 };
 root.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && expanded) {
@@ -233,34 +207,15 @@ root.addEventListener('keydown', (event) => {
         chip.focus();
     }
 });
-document.addEventListener(
-    'input',
-    (event) => {
-        if (editor?.contains(event.target) && !event.isComposing) schedule();
-    },
-    true,
-);
-document.addEventListener(
-    'compositionstart',
-    (event) => {
-        if (editor?.contains(event.target)) {
-            composing = true;
-            invalidate();
-            draft = '';
-        }
-    },
-    true,
-);
-document.addEventListener(
-    'compositionend',
-    (event) => {
-        if (editor?.contains(event.target)) {
-            composing = false;
-            schedule(true);
-        }
-    },
-    true,
-);
+document.addEventListener('input', (event) => {
+    if (editor?.contains(event.target)) jev.update();
+}, true);
+document.addEventListener('compositionstart', (event) => {
+    if (editor?.contains(event.target)) composing = true;
+}, true);
+document.addEventListener('compositionend', (event) => {
+    if (editor?.contains(event.target)) composing = false;
+}, true);
 window.addEventListener('resize', requestRefresh);
 document.addEventListener('scroll', requestRefresh, true);
 let changedDuringStartup = false;
@@ -275,8 +230,56 @@ extension.storage.local.get(key).then((settings) => {
     if (!changedDuringStartup) setEnabled(settings[key] === true);
 });
 
-// Pair a send gesture with a cleared composer. Edits and analysis retries never create history.
+// Confirm a send gesture against a new matching user turn before sending any text.
 let candidate;
+function trackReply(item, read, turn) {
+    lastTurn = turn;
+    render();
+    const saved = extension.runtime.sendMessage(item).then((reply) => {
+        if (!turn.counted) showTurn(turn, reply?.receipt?.forecast, false);
+        return reply?.receipt;
+    }).catch(() => undefined);
+    const started = Date.now();
+    const timer = setInterval(async () => {
+        const reply = read();
+        if (reply?.ended || Date.now() - started > 60 * 60 * 1000) return stop();
+        if (!reply?.text) return;
+        stop();
+        const receipt = await saved;
+        if (!receipt || !enabled) return;
+        try {
+            const response = await extension.runtime.sendMessage({
+                type: 'count-reply', id: item.id, receipt, prompt: item.prompt, text: reply.text,
+            });
+            showTurn(turn, response?.counts, true);
+        } catch { /* The forecast survives if the extension is reloaded mid-turn. */ }
+    }, 250);
+    function stop() {
+        clearInterval(timer);
+        watchers.delete(stop);
+    }
+    watchers.add(stop);
+}
+
+async function scoreSubmission(turn, prompt) {
+    turn.pending = true;
+    render();
+    try {
+        const reply = await extension.runtime.sendMessage({ type: 'score-submission', prompt });
+        if (!reply?.result) {
+            turn.keyRequired = [401, 403].includes(reply?.status);
+            if (turn.keyRequired) jev.setNeedsKey(true);
+            throw new Error(reply?.error || 'Jev scoring is unavailable.');
+        }
+        turn.score = reply.result;
+    } catch (error) {
+        turn.error = error.message;
+    } finally {
+        turn.pending = false;
+        if (enabled && turn === lastTurn) render();
+    }
+}
+
 function noteSend(event) {
     if (!enabled || !editor || composing || !event.isTrusted) return;
     const button = event.target.closest?.('button');
@@ -295,20 +298,23 @@ function noteSend(event) {
         return;
     const prompt = readDraft();
     if (!prompt || candidate?.prompt === prompt) return;
-    const original = editor;
     const item = {
         type: 'submitted',
         id: crypto.randomUUID(),
         prompt,
-        analysis: prompt === draft ? result?.analysisData : null,
     };
+    const reviewedScore = jev.scoreForDraft(prompt);
+    const read = observeReply(site, prompt);
     candidate = item;
-    const until = Date.now() + 1800;
+    const until = Date.now() + 15000;
     function confirm() {
         if (candidate !== item) return;
-        if (enabled && (!original.isConnected || !(original.value ?? original.innerText).trim())) {
-            extension.runtime.sendMessage(item).catch(() => {});
-        } else if (Date.now() < until) {
+        const observed = read();
+        if (observed?.submitted) {
+            const turn = { path: location.pathname, score: reviewedScore };
+            trackReply(item, read, turn);
+            if (!reviewedScore) scoreSubmission(turn, prompt);
+        } else if (!observed?.ended && Date.now() < until) {
             setTimeout(confirm, 60);
             return;
         }
