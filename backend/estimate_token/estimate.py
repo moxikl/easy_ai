@@ -79,26 +79,46 @@ TASK_SIGNALS: dict = {
 # Common Russian instructions and inflected subjects. An explicit action takes
 # precedence over a subject mentioned in the material (e.g. "переведи рассказ").
 RUSSIAN_SIGNALS = {
-    TaskType.CODE_GENERATION: (r"реализу\w*|запрограммиру\w*|отрефактор\w*|отла(?:дь|дить)\w*", r"функци\w*|код(?:а|ом|е)?|скрипт\w*|алгоритм\w*|программ[ауые]|массив\w*"),
-    TaskType.SUMMARIZATION: (r"сократ\w*|резюмиру\w*|обобщи\w*|перескаж\w*|подытож\w*", r"резюме|конспект\w*|выжимк\w*|тезис\w*|кратк\w*\s+содержани\w*"),
+    TaskType.CODE_GENERATION: (
+        r"реализу\w*|запрограммиру\w*|отрефактор\w*|отла(?:дь|дить)\w*",
+        r"функци\w*|код(?:а|ом|е)?|скрипт\w*|алгоритм\w*|программ[ауые]|массив\w*",
+    ),
+    TaskType.SUMMARIZATION: (
+        r"сократ\w*|резюмиру\w*|обобщи\w*|перескаж\w*|подытож\w*",
+        r"резюме|конспект\w*|выжимк\w*|тезис\w*|кратк\w*\s+содержани\w*",
+    ),
     TaskType.TRANSLATION: (r"перевед\w*|перевест\w*", r"перевод\w*"),
-    TaskType.CREATIVE_WRITING: (r"сочин\w*|придум\w*", r"рассказ\w*|истори[яюи]|стих\w*|сказк\w*|сценари\w*|письм\w*"),
-    TaskType.ANALYSIS: (r"проанализиру\w*|анализиру\w*|сравни\w*|сопостав\w*|оцени\w*", r"анализ\w*|сравнени\w*|различи\w*"),
-    TaskType.QUESTION_ANSWER: (r"объясни\w*|поясни\w*|ответь\w*|расскажи\w*", r"почему|зачем|когда|что\s+такое"),
+    TaskType.CREATIVE_WRITING: (
+        r"сочин\w*|придум\w*",
+        r"рассказ(?:а|ом|е|ы)?|истори[яюи]|стих\w*|сказк\w*|сценари\w*|письм\w*",
+    ),
+    TaskType.ANALYSIS: (
+        r"проанализиру\w*|анализиру\w*|сравни\w*|сопостав\w*|оцени\w*",
+        r"анализ\w*|сравнени\w*|различи\w*",
+    ),
+    TaskType.QUESTION_ANSWER: (
+        r"объясни\w*|поясни\w*|ответь\w*|расскажи(?:те)?\s+(?:мне\s+)?(?:о|как|почему)",
+        r"почему|зачем|когда|что\s+такое",
+    ),
 }
 
 
 def detect_task_type(prompt: str) -> tuple:
-    if re.search(r"[а-яё]", prompt, re.IGNORECASE):
-        words = prompt.casefold()
-        scores = {
+    russian_task = None
+    words = prompt.casefold()
+    cyrillic = re.search(r"[а-яё]", words)
+    if cyrillic:
+        russian_scores = {
             task: 4 * bool(re.search(rf"\b(?:{action})\b", words))
                   + bool(re.search(rf"\b(?:{subject})\b", words))
             for task, (action, subject) in RUSSIAN_SIGNALS.items()
         }
-        best = max(scores, key=scores.get)
-        if scores[best]:
-            return best, scores
+        best = max(russian_scores, key=russian_scores.get)
+        if russian_scores[best]:
+            russian_task = best, russian_scores
+            # A leading English instruction can introduce quoted Russian source text.
+            if not re.search(r"[a-z]", words[:cyrillic.start()]):
+                return russian_task
     doc = _nlp(prompt.lower())
 
     verb_lemmas = {
@@ -127,7 +147,7 @@ def detect_task_type(prompt: str) -> tuple:
 
     best_task = max(scores, key=lambda t: scores[t])
     if scores[best_task] == 0:
-        best_task = TaskType.UNCLASSIFIED
+        return russian_task or (TaskType.UNCLASSIFIED, scores)
 
     return best_task, scores
 
