@@ -3,7 +3,7 @@
   <h1>EasyAI Prompt Analyzer</h1>
   <p>Review AI prompts and explore the resources behind a reply.</p>
   <p><a href="https://easyai-prompt-analyzer.vercel.app/">Public demo</a> · <a href="#quickstart">Quickstart</a> · <a href="#browser-extensions">Browser extensions</a> · <a href="#documentation">Documentation</a></p>
-  <a href="https://github.com/yusabozkus/easyai-prompt-analyzer/actions/workflows/ci.yml"><img src="https://github.com/yusabozkus/easyai-prompt-analyzer/actions/workflows/ci.yml/badge.svg" alt="GitHub Actions CI"></a>
+  <a href="https://github.com/moxikl/easy_ai/actions/workflows/ci.yml"><img src="https://github.com/moxikl/easy_ai/actions/workflows/ci.yml/badge.svg" alt="GitHub Actions CI"></a>
 </div>
 
 ![EasyAI Prompt Analyzer with the prompt editor, example prompts, and resource links](docs/images/analyzer.webp)
