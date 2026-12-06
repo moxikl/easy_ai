@@ -1,49 +1,42 @@
-import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import { devApi, devHost, devPort, loadEnvironment } from './config/environment.mjs';
+
+const apiPrefix = '/easyai-api';
+
+function proxyTo(target) {
+    return {
+        target,
+        changeOrigin: true,
+        rewrite: path => path.slice(apiPrefix.length),
+    };
+}
+
+const localDownloads = {
+    name: 'local-extension-downloads',
+    configureServer(server) {
+        server.middlewares.use((request, _response, next) => {
+            if (/^\/downloads\/easyai-(chrome|firefox|impact)\.zip(?:\?|$)/.test(request.url || '')) {
+                request.url = '/extension-dist' + request.url;
+            }
+            next();
+        });
+    },
+};
 
 export default defineConfig(({ mode }) => {
-    const env = loadEnv(mode, process.cwd(), ['VITE_', 'COMMUNITY_', 'JEV_']);
-    const communityApi = process.env.COMMUNITY_DEV_API || env.COMMUNITY_DEV_API;
+    const env = loadEnvironment(mode);
+    const proxy = {};
+    if (env.JEV_DEV_API) {
+        proxy['^/easyai-api/(review|score|jev/connection)$'] = proxyTo(env.JEV_DEV_API);
+    }
+    if (env.COMMUNITY_DEV_API) {
+        proxy['/easyai-api/community'] = proxyTo(env.COMMUNITY_DEV_API);
+    }
+    proxy[apiPrefix] = proxyTo(env.VITE_API_BASE_URL || devApi);
+
     return {
-        plugins: [
-            react(),
-            {
-                name: 'local-extension-downloads',
-                configureServer(server) {
-                    // Keep the same public download links in dev while serving the local API build.
-                    server.middlewares.use((request, _response, next) => {
-                        if (/^\/downloads\/easyai-(chrome|firefox|impact)\.zip(?:\?|$)/.test(request.url || '')) {
-                            request.url = '/extension-dist' + request.url;
-                        }
-                        next();
-                    });
-                },
-            },
-        ],
-        server: {
-            proxy: {
-                ...(env.JEV_DEV_API ? {
-                    '^/easyai-api/(review|score|jev/connection)$': {
-                        target: env.JEV_DEV_API,
-                        changeOrigin: true,
-                        rewrite: (path) => path.replace(/^\/easyai-api/, ''),
-                    },
-                } : {}),
-                ...(communityApi
-                    ? {
-                          '/easyai-api/community': {
-                              target: communityApi,
-                              changeOrigin: true,
-                              rewrite: (path) => path.replace(/^\/easyai-api/, ''),
-                          },
-                      }
-                    : {}),
-                '/easyai-api': {
-                    target: loadEnv(mode, process.cwd()).VITE_API_BASE_URL || 'http://127.0.0.1:8000',
-                    changeOrigin: true,
-                    rewrite: (path) => path.replace(/^\/easyai-api/, ''),
-                },
-            },
-        },
+        plugins: [react(), localDownloads],
+        server: { host: devHost, port: devPort, strictPort: true, proxy },
     };
 });

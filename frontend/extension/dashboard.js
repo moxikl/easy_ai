@@ -1,5 +1,5 @@
-import { number, fullNumber, energy, water, cost, carbon, scaleCeiling } from '../src/impactScale';
-import { defaults, history, setPreference, queueExisting, syncCommunity } from './history';
+import { number, fullNumber, energy, water, cost, carbon, scaleCeiling } from '../src/shared/impactScale.js';
+import { defaults, history, setPreference, queueExisting, syncCommunity } from './history.js';
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (s) => document.querySelector(s);
 const form = $('form');

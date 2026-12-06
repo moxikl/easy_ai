@@ -1,0 +1,15 @@
+@font-face {
+    font-family: 'Bitcount Prop Single';
+    src: url('bitcount.woff2') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+:root {
+    --heading-font: 'Bitcount Prop Single', var(--display, system-ui, sans-serif);
+}
+
+h1, h2, h3, h4, h5, h6, .quantity {
+    font-family: var(--heading-font);
+    font-synthesis: none;
+}

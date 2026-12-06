@@ -1,9 +1,9 @@
 import { countTokens } from 'gpt-tokenizer/encoding/o200k_base';
-import { history, setPreference, shareWebsiteReport, saveSubmission, saveCountedReply, syncCommunity } from './history';
-import { requestJevReview } from '../src/jev-client';
-import { scorePrompt } from '../src/analysis-client';
-import { readKey } from './jev-key';
-import { sites, siteKey } from './sites';
+import { history, setPreference, shareWebsiteReport, saveSubmission, saveCountedReply, syncCommunity } from './history.js';
+import { requestJevReview } from '../src/shared/jev-client.js';
+import { scorePrompt } from '../src/shared/analysis-client.js';
+import { readKey } from './jev-key.js';
+import { sites, siteKey } from './sites.js';
 
 const extension = globalThis.browser ?? globalThis.chrome;
 

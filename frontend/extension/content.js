@@ -1,9 +1,11 @@
-import { createJevPanel } from './jev-panel';
-import { sites, siteKey } from './sites';
-import { resourceMetrics } from '../src/analysis-client';
+import { composerLayout, composerTheme } from './composer-layout.js';
+import { createJevPanel } from './jev-panel.js';
+import { sites, siteKey } from './sites.js';
+import { chipLabel, createWaterMeter, element, renderSentReport } from './inline-report.js';
 import styles from './inline.css';
-import { observeReply } from './observe-reply';
-import { estimateAnalysis } from '../src/resourceProfile';
+import globe from '../public/pixel/globe.png';
+import { observeReply } from './observe-reply.js';
+import { estimateAnalysis, resources } from '../src/shared/resourceProfile.js';
 
 const extension = globalThis.browser ?? globalThis.chrome;
 
@@ -12,28 +14,27 @@ const { selector } = site;
 const key = siteKey(location.hostname);
 const host = document.createElement('div');
 host.setAttribute('data-easyai-inline', '');
-host.style.cssText =
-    'position:fixed!important;z-index:2147483646!important;width:max-content!important;margin:0!important;padding:0!important;';
 const root = host.attachShadow({ mode: 'open' });
 const style = document.createElement('style');
 style.textContent = styles;
 root.append(style);
 
-function element(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text) node.textContent = text;
-    return node;
-}
-
 const widget = element('div', 'widget');
-const chip = element('button', 'chip', 'EasyAI');
+widget.style.setProperty('--brand-globe', 'url(' + globe + ')');
+const chip = element('button', 'chip');
+const label = element('span', 'chip-label', 'EasyAI');
+const waterMeter = createWaterMeter();
+chip.append(label, waterMeter.meter);
+const flyout = element('div', 'flyout');
+const topLayer = typeof flyout.showPopover === 'function';
+if (topLayer) flyout.setAttribute('popover', 'manual');
 const panel = element('section', 'panel');
 chip.type = 'button';
 panel.id = 'easyai-feedback';
 panel.setAttribute('aria-label', 'EasyAI prompt feedback');
 chip.setAttribute('aria-controls', panel.id);
-widget.append(panel, chip);
+flyout.append(panel);
+widget.append(chip, flyout);
 root.append(widget);
 
 let editor = null;
@@ -45,73 +46,85 @@ let lastTurn;
 const watchers = new Set();
 const jev = createJevPanel(site, readDraft, element);
 const feedback = element('div', 'sent-report');
-panel.append(jev.section, feedback);
+panel.append(jev.section, waterMeter.summary, feedback);
 let chatPath = location.pathname;
+let session = { input: 0, output: 0 };
 
 function showTurn(turn, counts, counted) {
-    if (!enabled || turn !== lastTurn || turn.path !== location.pathname || !counts) return;
-    turn.analysis = estimateAnalysis(counts);
+    if (!enabled || turn.session !== session || !counts || (turn.counted && !counted)) return;
+    const analysis = estimateAnalysis(counts);
+    // The completed reply replaces this turn's forecast, even after a newer send.
+    session.input += analysis.tokens_in - (turn.analysis?.tokens_in ?? 0);
+    session.output += analysis.tokens_out - (turn.analysis?.tokens_out ?? 0);
+    turn.analysis = analysis;
     turn.counted = counted;
-    render();
+    if (turn === lastTurn) render();
+    else renderWater();
+}
+
+function renderWater() {
+    const value = waterMeter.update(resources(session.input, session.output).water);
+    const review = label.textContent === 'EasyAI' ? 'EasyAI prompt review' : 'EasyAI prompt review · ' + label.textContent;
+    chip.title = review + ' · Estimated cooling water this session: ' + value;
+    chip.setAttribute('aria-label', chip.title);
 }
 
 function render() {
     const turn = lastTurn?.path === location.pathname ? lastTurn : null;
-    const score = turn?.score && Math.round(turn.score.score * 100);
-    chip.textContent = turn?.score ? (turn.score.scorer === 'rules' ? 'EasyAI' : 'Jev') + ' · ' + score + '/100' :
-        turn?.keyRequired ? 'Connect Jev' : turn?.error ? 'Jev · Unavailable' : turn?.pending ? 'Jev · Scoring…' : 'EasyAI';
+    label.textContent = chipLabel(turn);
     chip.setAttribute('aria-expanded', String(expanded));
-    panel.hidden = !expanded;
-    feedback.replaceChildren();
+    renderWater();
+    syncFlyout();
     jev.update();
-    if (!expanded) return;
-    if (!turn) return;
-    const summary = element('div', 'sent-summary');
-    summary.append(element('strong', '', 'Last sent'), element('strong', 'sent-score',
-        turn.score ? score + '/100' : turn.pending ? 'Scoring…' : 'Awaiting score'));
-    feedback.append(summary);
-    if (turn.error) feedback.append(element('p', '', turn.error));
-    if (turn.score?.tips.length) feedback.append(element('p', '', turn.score.tips[0]));
-    if (turn.analysis || turn.score?.tips.length > 1) {
-        const details = element('details', 'explanation');
-        details.append(element('summary', '', 'Report details'));
-        for (const tip of turn.score?.tips.slice(1) || []) details.append(element('p', '', tip));
-        if (turn.analysis) {
-            const { tokens_in, tokens_out } = turn.analysis;
-            details.append(element('strong', '', turn.counted ? 'Completed reply' : 'Expected reply'),
-                element('p', '', tokens_in.toLocaleString() + ' input + ' + tokens_out.toLocaleString()
-                + (turn.counted ? ' reply tokens' : ' predicted reply tokens')));
-            const values = element('dl');
-            for (const [label, value] of resourceMetrics(turn.analysis)) {
-                values.append(element('dt', '', label), element('dd', '', value));
-            }
-            details.append(values);
-        }
-        feedback.append(details);
-    }
+    renderSentReport(feedback, expanded ? turn : null);
 }
 
 function readDraft() {
     return (editor?.value ?? editor?.innerText ?? '').trim();
 }
 
-function position(rect) {
-    const margin = 8;
-    const gap = 6;
-    const chipHeight = chip.getBoundingClientRect().height;
-    const spaceAbove = Math.max(0, rect.top - margin);
-    const spaceBelow = Math.max(0, innerHeight - rect.bottom - margin);
-    const below = spaceAbove < chipHeight + gap + 65 && spaceBelow > spaceAbove;
-    const anchor = below
-        ? Math.min(innerHeight - margin - chipHeight, Math.max(margin, rect.bottom + gap))
-        : Math.max(margin + chipHeight, Math.min(innerHeight - margin, rect.top - gap));
+function syncFlyout() {
+    flyout.hidden = !expanded;
+    if (!topLayer || !host.isConnected) return;
+    if (expanded && !flyout.matches(':popover-open')) flyout.showPopover();
+    if (!expanded && flyout.matches(':popover-open')) flyout.hidePopover();
+}
 
-    host.style.right = Math.max(margin, Math.min(innerWidth - widget.getBoundingClientRect().width - margin, innerWidth - rect.right)) + 'px';
-    host.style.top = below ? anchor + 'px' : 'auto';
-    host.style.bottom = below ? 'auto' : innerHeight - anchor + 'px';
-    widget.style.flexDirection = below ? 'column-reverse' : 'column';
-    const panelSpace = below ? innerHeight - margin - anchor - chipHeight - gap : anchor - margin - chipHeight - gap;
-    host.style.setProperty('--panel-height', Math.max(0, Math.min(340, panelSpace)) + 'px');
+function position() {
+    const { frame, row, before } = composerLayout(editor, host, topLayer);
+    const docked = Boolean(row);
+    widget.dataset.theme = composerTheme(frame);
+    host.toggleAttribute('data-toolbar', docked);
+    if (docked) {
+        if (host.parentElement !== row || host.nextElementSibling !== before) row.insertBefore(host, before);
+    } else {
+        if (host.parentElement !== document.body) document.body.append(host);
+        const box = frame.getBoundingClientRect();
+        const height = chip.offsetHeight;
+        const above = box.top >= height + 4 || innerHeight - box.bottom < height;
+        host.dataset.edge = above ? 'top' : 'bottom';
+        host.style.right = Math.max(6, Math.min(innerWidth - chip.offsetWidth - 6, innerWidth - box.right + 14)) + 'px';
+        host.style.top = Math.max(2, Math.min(innerHeight - height, above ? box.top - height + 1 : box.bottom - 1)) + 'px';
+    }
+    if (!expanded) return;
+    syncFlyout();
+    const rect = chip.getBoundingClientRect();
+    const margin = 8;
+    const gap = 7;
+    const above = rect.top - margin - gap;
+    const below = innerHeight - rect.bottom - margin - gap;
+    // Where both sides fit, open away from the draft so it stays readable.
+    const needed = Math.min(340, panel.scrollHeight + 2);
+    const toolbarBelowText = docked ? rect.top >= editor.getBoundingClientRect().top : host.dataset.edge === 'bottom';
+    const opensAbove = Math.min(above, below) >= needed ? !toolbarBelowText : above >= below;
+    const width = flyout.offsetWidth;
+    const left = Math.max(margin, Math.min(innerWidth - width - margin, rect.right - width + 10));
+    flyout.dataset.side = opensAbove ? 'above' : 'below';
+    flyout.style.left = left + 'px';
+    flyout.style.top = opensAbove ? 'auto' : rect.bottom + gap + 'px';
+    flyout.style.bottom = opensAbove ? innerHeight - rect.top + gap + 'px' : 'auto';
+    flyout.style.setProperty('--pointer-x', Math.max(12, Math.min(width - 12, rect.left + rect.width / 2 - left)) + 'px');
+    flyout.style.setProperty('--panel-height', Math.max(0, Math.min(340, opensAbove ? above : below)) + 'px');
 }
 
 const editorResizeObserver = new ResizeObserver(requestRefresh);
@@ -143,7 +156,11 @@ function refresh() {
     if (next !== editor) {
         editorResizeObserver.disconnect();
         editor = next;
-        if (editor) editorResizeObserver.observe(editor);
+        if (editor) {
+            editorResizeObserver.observe(editor);
+            editorResizeObserver.observe(chip);
+            editorResizeObserver.observe(panel);
+        }
         expanded = false;
         composing = false;
         render();
@@ -152,8 +169,7 @@ function refresh() {
         host.remove();
         return;
     }
-    if (!host.isConnected) document.body.append(host);
-    position(editor.getBoundingClientRect());
+    position();
     jev.update();
 }
 
@@ -161,11 +177,17 @@ function requestRefresh() {
     if (enabled && !frame) frame = requestAnimationFrame(refresh);
 }
 const observer = new MutationObserver(requestRefresh);
+const themeObserver = new MutationObserver(requestRefresh);
+const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 
 function setEnabled(value) {
     if (enabled === value) return;
     enabled = value;
     if (value) {
+        for (const node of [document.documentElement, document.body]) {
+            themeObserver.observe(node, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-color-scheme'] });
+        }
+        systemTheme.addEventListener('change', requestRefresh);
         observer.observe(document.body, {
             childList: true,
             subtree: true,
@@ -177,7 +199,12 @@ function setEnabled(value) {
     } else {
         jev.reset();
         observer.disconnect();
+        themeObserver.disconnect();
+        systemTheme.removeEventListener('change', requestRefresh);
+        expanded = false;
+        syncFlyout();
         for (const stop of watchers) stop();
+        session = { input: 0, output: 0 };
         lastTurn = null;
         candidate = null;
         editorResizeObserver.disconnect();
@@ -192,51 +219,29 @@ async function refreshKeyStatus() {
         if (typeof reply?.result === 'boolean') jev.setNeedsKey(!reply.result);
     } catch { /* The next review reports a disconnected extension. */ }
 }
-window.addEventListener('focus', refreshKeyStatus);
 chip.onclick = () => {
     expanded = !expanded;
     refreshKeyStatus();
     render();
-    if (editor) position(editor.getBoundingClientRect());
+    if (editor) position();
 };
+// Chat composers often handle keys and clicks on the entire toolbar.
+for (const type of ['click', 'input']) root.addEventListener(type, event => event.stopPropagation());
 root.addEventListener('keydown', (event) => {
+    event.stopPropagation();
     if (event.key === 'Escape' && expanded) {
-        event.stopPropagation();
         expanded = false;
         render();
         chip.focus();
     }
 });
-document.addEventListener('input', (event) => {
-    if (editor?.contains(event.target)) jev.update();
-}, true);
-document.addEventListener('compositionstart', (event) => {
-    if (editor?.contains(event.target)) composing = true;
-}, true);
-document.addEventListener('compositionend', (event) => {
-    if (editor?.contains(event.target)) composing = false;
-}, true);
-window.addEventListener('resize', requestRefresh);
-document.addEventListener('scroll', requestRefresh, true);
-let changedDuringStartup = false;
-extension.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && key in changes) {
-        changedDuringStartup = true;
-        setEnabled(changes[key].newValue === true);
-    }
-});
-render();
-extension.storage.local.get(key).then((settings) => {
-    if (!changedDuringStartup) setEnabled(settings[key] === true);
-});
-
 // Confirm a send gesture against a new matching user turn before sending any text.
 let candidate;
 function trackReply(item, read, turn) {
     lastTurn = turn;
     render();
     const saved = extension.runtime.sendMessage(item).then((reply) => {
-        if (!turn.counted) showTurn(turn, reply?.receipt?.forecast, false);
+        showTurn(turn, reply?.receipt?.forecast, false);
         return reply?.receipt;
     }).catch(() => undefined);
     const started = Date.now();
@@ -246,7 +251,7 @@ function trackReply(item, read, turn) {
         if (!reply?.text) return;
         stop();
         const receipt = await saved;
-        if (!receipt || !enabled) return;
+        if (!receipt || !enabled || turn.session !== session) return;
         try {
             const response = await extension.runtime.sendMessage({
                 type: 'count-reply', id: item.id, receipt, prompt: item.prompt, text: reply.text,
@@ -311,7 +316,7 @@ function noteSend(event) {
         if (candidate !== item) return;
         const observed = read();
         if (observed?.submitted) {
-            const turn = { path: location.pathname, score: reviewedScore };
+            const turn = { path: location.pathname, score: reviewedScore, session };
             trackReply(item, read, turn);
             if (!reviewedScore) scoreSubmission(turn, prompt);
         } else if (!observed?.ended && Date.now() < until) {
@@ -322,4 +327,46 @@ function noteSend(event) {
     }
     setTimeout(confirm, 0);
 }
-for (const name of ['keydown', 'click', 'submit']) document.addEventListener(name, noteSend, true);
+
+function connectToPage() {
+    // Re-injection in the same live extension context must keep the original
+    // session and its send listeners, even while the site toggle is off.
+    if (globalThis.easyaiInlineDocument === document) return;
+    globalThis.easyaiInlineDocument = document;
+
+    // Firefox unloads the old content script on update but leaves its DOM behind.
+    for (const previous of document.querySelectorAll('[data-easyai-inline]')) previous.remove();
+
+    window.addEventListener('focus', refreshKeyStatus);
+    document.addEventListener('pointerdown', (event) => {
+        if (expanded && !event.composedPath().includes(host)) {
+            expanded = false;
+            render();
+        }
+    }, true);
+    document.addEventListener('input', (event) => {
+        if (editor?.contains(event.target)) jev.update();
+    }, true);
+    document.addEventListener('compositionstart', (event) => {
+        if (editor?.contains(event.target)) composing = true;
+    }, true);
+    document.addEventListener('compositionend', (event) => {
+        if (editor?.contains(event.target)) composing = false;
+    }, true);
+    window.addEventListener('resize', requestRefresh);
+    document.addEventListener('scroll', requestRefresh, true);
+    let changedDuringStartup = false;
+    extension.storage.onChanged.addListener((changes, area) => {
+        if (area === 'local' && key in changes) {
+            changedDuringStartup = true;
+            setEnabled(changes[key].newValue === true);
+        }
+    });
+    render();
+    extension.storage.local.get(key).then((settings) => {
+        if (!changedDuringStartup) setEnabled(settings[key] === true);
+    });
+    for (const name of ['keydown', 'click', 'submit']) document.addEventListener(name, noteSend, true);
+}
+
+connectToPage();

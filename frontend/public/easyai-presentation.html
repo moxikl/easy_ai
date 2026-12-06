@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c2c">
+  <title>AI Prompts and Replies · EasyAI</title>
+  <link rel="stylesheet" href="pixel/headings.css">
+  <link rel="icon" href="pixel/globe.png">
+  <link rel="stylesheet" href="presentation/slides.css">
+</head>
+<body>
+  <svg class="icon-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6m0 6h-6v6M3 15h6v6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+  </svg>
+
+  <div class="deck">
+    <header class="masthead">
+      <div class="wordmark"><img src="pixel/globe.png" alt="" width="34" height="34"><b>EasyAI</b><span>Prompt Analyzer</span></div>
+      <nav class="tools" aria-label="Presentation tools">
+        <button id="overview-open" aria-haspopup="dialog" aria-controls="overview"><svg><use href="#grid"/></svg><span>Slides</span></button>
+        <button id="fullscreen" class="icon-button" aria-label="Enter full screen" title="Enter full screen (F)"><svg><use href="#expand"/></svg></button>
+      </nav>
+    </header>
+
+    <main id="stage" tabindex="-1" aria-label="Presentation slides">
+      <section id="cover" class="slide cover" data-name="Start" data-color="#7599b2" aria-labelledby="title-cover">
+        <div class="cover-art" aria-hidden="true"><img src="pixel/globe.png" alt=""></div>
+        <div class="cover-copy">
+          <h1 id="title-cover">AI prompts<br>and replies</h1>
+          <p>See how to write a clear AI prompt and how much electricity and water an AI reply might use.</p>
+          <button class="cta dark" data-goto="1">Start <svg><use href="#right"/></svg></button>
+        </div>
+      </section>
+
+      <section id="draft" class="slide paper" data-name="AI prompts" data-color="#bfce9d" aria-labelledby="title-draft" hidden>
+        <div class="split">
+          <div class="copy">
+            <div class="eyebrow">AI prompts</div>
+            <h2 id="title-draft">How to write<br>a clear prompt</h2>
+            <p class="lead">A prompt is what you ask AI to do. Compare these two prompts for rewriting an error message.</p>
+            <div class="rubric">
+              <div class="rubric-title">How EasyAI scores your prompt</div>
+              <div class="rubric-line"><span></span><span></span><span></span></div>
+              <div class="rubric-labels"><div><b>40</b> Task</div><div><b>30</b> Details</div><div><b>30</b> Expected reply</div></div>
+            </div>
+          </div>
+          <div class="editor-wrap">
+            <article class="editor">
+              <div class="editor-head"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>AI prompt example</span></div>
+              <div class="editor-body">
+                <div class="segments" role="group" aria-label="Compare AI prompts">
+                  <button data-draft="0" aria-pressed="true">Original prompt</button><button data-draft="1" aria-pressed="false">Clearer prompt</button>
+                </div>
+                <div id="draft-content" class="changeable" aria-live="polite">
+                  <blockquote id="draft-text">Make the error message clearer.</blockquote>
+                  <div class="editor-note"><strong id="draft-label">What’s missing</strong><p id="draft-comment">Give AI the original error message and tell it what the user should do next.</p></div>
+                </div>
+              </div>
+              <div class="editor-foot">AI prompt comparison</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="energy" class="slide night" data-name="Electricity use" data-color="#e4bc81" aria-labelledby="title-energy" hidden>
+        <div class="split energy-split">
+          <div class="copy">
+            <div class="eyebrow">Electricity use</div>
+            <h2 id="title-energy">How much electricity does AI use?</h2>
+            <p class="lead">Tokens are small pieces of text. Move the slider to see how a longer AI reply changes the electricity estimate.</p>
+            <button class="text-btn" data-dialog="model-notes" aria-haspopup="dialog"><svg><use href="#info"/></svg> How we estimate it</button>
+          </div>
+          <div class="instrument">
+            <div class="instrument-head">Estimated electricity use</div>
+            <div class="readout"><strong id="energy-total">0.321</strong><span>Wh</span></div>
+            <div class="energy-bar" role="img" aria-label="Electricity used for the prompt and the reply"><i id="input-share"></i><i></i></div>
+            <div class="legend"><span>Prompt</span><span>Reply</span></div>
+            <div class="slider-module">
+              <label for="output-tokens">Reply length</label>
+              <output for="output-tokens" id="token-number">500 tokens</output>
+              <input id="output-tokens" type="range" min="100" max="2000" step="10" value="500">
+              <div class="range-bounds"><span>100</span><span>2,000</span></div>
+            </div>
+            <div class="instrument-foot">The AI prompt stays the same length (100 tokens).</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="receipt" class="slide lilac" data-name="Before and after" data-color="#97bcc6" aria-labelledby="title-receipt" hidden>
+        <div class="split">
+          <div class="copy">
+            <div class="eyebrow">Browser extension</div>
+            <h2 id="title-receipt">Before and after the AI reply</h2>
+            <p class="lead">Before AI replies, EasyAI guesses how long the reply will be. When the reply is ready, EasyAI counts its tokens and updates the electricity estimate.</p>
+            <div class="segments receipt-switch" role="group" aria-label="Before or after the reply">
+              <button data-receipt="0" aria-pressed="true">Before the reply</button><button data-receipt="1" aria-pressed="false">After the reply</button>
+            </div>
+          </div>
+          <div class="ticket-scene">
+            <article class="ticket" aria-live="polite">
+              <header><span class="ticket-brand">EasyAI</span><span class="ticket-id">#001</span></header>
+              <p class="ticket-title">Electricity estimate</p>
+              <div class="ticket-status" id="receipt-status">Estimated reply length</div>
+              <dl class="ticket-lines"><div><dt>Prompt</dt><dd>100 tokens</dd></div><div><dt>Reply</dt><dd id="receipt-out">500 tokens</dd></div></dl>
+              <div class="ticket-total"><span>Estimated energy</span><b id="receipt-energy">0.321 Wh</b></div>
+              <div class="barcode" aria-hidden="true"></div>
+              <div class="ticket-caption">Example</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="scale" class="slide sage" data-name="CO₂ and trees" data-color="#87b498" aria-labelledby="title-scale" hidden>
+        <div class="split landscape-split">
+          <div class="copy">
+            <div class="eyebrow">CO₂ and trees</div>
+            <h2 id="title-scale">How much CO₂<br>can trees absorb?</h2>
+            <p class="lead">EasyAI uses trees to show what different amounts of CO₂ mean. Try a single AI reply or a larger example.</p>
+            <div class="segments eco-switch" role="group" aria-label="Choose an emissions scenario">
+              <button data-scale="0" aria-pressed="true">One reply</button><button data-scale="1" aria-pressed="false">125 kg CO₂</button><button data-scale="2" aria-pressed="false">2 tons CO₂</button>
+            </div>
+          </div>
+          <figure class="landscape" aria-live="polite">
+            <figcaption id="scale-caption">0.065 g of CO₂ from electricity</figcaption>
+            <div class="scale-art">
+              <div data-scene="0"><svg class="single-tree" viewBox="0 0 360 146" role="img" aria-label="An urban tree beside a clock showing a fraction of a minute"><image id="urban-tree" x="120" y="6" width="115" height="118" href="pixel/tree.png"/><g transform="translate(280 91)" fill="#345647"><circle r="19" fill="#f3f5e8" stroke="#91a78c"></circle><circle r="16" fill="none" stroke="#417b57" stroke-width="3" pathLength="1" stroke-dasharray="0.5694876000000002 1" transform="rotate(-90)"></circle><path d="M0 2v-15" stroke="#345647" stroke-width="2" transform="rotate(205.01553600000008)"></path><circle r="2"></circle><text y="32" text-anchor="middle" font-size="10">1 min</text></g></svg></div><div data-scene="1" hidden><svg viewBox="0 0 420 258" role="img" aria-label="A grove of twenty-five trees"><defs><image id="grove-sprite" x="-12" y="-28" width="24" height="28" href="pixel/tree.png"/></defs><polygon points="178.5629694500804,51.833290147283066 408.4855992514405,130.24384280309897 241.4370305499196,238.16670985271693 11.514400748559552,159.75615719690103" fill="#97aca0" transform="translate(0 8)"></polygon><polygon points="178.5629694500804,51.833290147283066 408.4855992514405,130.24384280309897 241.4370305499196,238.16670985271693 11.514400748559552,159.75615719690103" fill="#d4dfca"></polygon><g transform="translate(167.3293079296658 75.72109708730017)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(248.57914447416243 87.79348243295644)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(173.29150337878846 93.39064550764306)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(254.5413399232851 105.46303085329932)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(119.80687028181931 106.42329202382942)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(179.25369882791114 111.0601939279859)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(260.5035353724078 123.13257927364218)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(125.769065730942 124.0928404441723)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(341.7533719169045 135.20496461929844)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(207.01890227543865 136.16522578982855)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(266.4657308215305 140.80212769398506)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(131.73126118006468 141.76238886451517)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(347.71556736602713 152.87451303964133)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(212.98109772456135 153.83477421017145)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(78.24662808309554 154.79503538070156)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(272.4279262706532 158.47167611432792)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(137.69345662918738 159.43193728485804)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(218.94329317368403 171.5043226305143)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(84.20882353221825 172.46458380104443)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(278.39012171977583 176.14122453467078)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(143.65565207831006 177.1014857052009)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(224.9054886228067 189.17387105085717)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(149.61784752743273 194.77103412554376)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(230.86768407192938 206.84341947120004)" class="pine"><use href="#grove-sprite"/></g><g transform="translate(236.82987952105208 224.5129678915429)" class="pine"><use href="#grove-sprite"/></g></svg></div><div data-scene="2" hidden><svg viewBox="0 0 400 190" role="img" aria-label="A woodland covering one hectare"><defs><image id="_R_1l_" x="-12" y="-28" width="24" height="28" href="pixel/tree.png"/></defs><circle cx="301" cy="47" r="22" fill="#e2c986"></circle><path d="M0 102Q60 43 122 73t115-6q86-46 163 6v81H0Z" fill="#bfceb8"></path><path d="M0 117q70-49 140-26t131-13q67-26 129 1v81H0Z" fill="#93b399"></path><path d="M0 136q90 15 189-11t211-10v57H0Z" fill="#688e70"></path><use href="#_R_1l_" transform="translate(26 109.7967569174869) scale(0.65)" fill="#235741"></use><use href="#_R_1l_" transform="translate(163 117.99002445375424) scale(0.6727272727272727)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(300 116.0514619460763) scale(0.6954545454545454)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(87 110.58487544902181) scale(0.7181818181818183)" fill="#235741"></use><use href="#_R_1l_" transform="translate(224 127.6854941191581) scale(0.740909090909091)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(361 113.24080971344468) scale(0.7636363636363637)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(148 122.60420215041901) scale(0.7863636363636364)" fill="#235741"></use><use href="#_R_1l_" transform="translate(285 125.71050202059129) scale(0.8090909090909091)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(72 117.39998569554965) scale(0.8318181818181818)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(209 134.53770428131625) scale(0.8545454545454545)" fill="#235741"></use><use href="#_R_1l_" transform="translate(346 121.19236206250731) scale(0.8772727272727273)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(133 127.21244666685294) scale(0.9)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(270 135.19373050040508) scale(0.9227272727272727)" fill="#235741"></use><use href="#_R_1l_" transform="translate(57 125.0224406513311) scale(0.9454545454545454)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(194 140.6102857573799) scale(0.9681818181818183)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(331 129.8559313453197) scale(0.990909090909091)" fill="#235741"></use><use href="#_R_1l_" transform="translate(118 132.0685537062576) scale(1.0136363636363637)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(255 144.2625969157205) scale(1.0363636363636364)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(42 133.40161758751267) scale(1.059090909090909)" fill="#235741"></use><use href="#_R_1l_" transform="translate(179 146.0091443900977) scale(1.081818181818182)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(316 139.07574809646098) scale(1.1045454545454545)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(103 137.4012862403361) scale(1.1272727272727274)" fill="#235741"></use><use href="#_R_1l_" transform="translate(240 152.7203990526986) scale(1.15)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(27 142.41046907848855) scale(1.1727272727272728)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(164 150.9082282693467) scale(1.1954545454545453)" fill="#235741"></use><use href="#_R_1l_" transform="translate(301 148.6398649606281) scale(1.2181818181818183)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(88 143.3912707258781) scale(1.2409090909090907)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(225 160.43214877926064) scale(1.2636363636363637)" fill="#235741"></use><use href="#_R_1l_" transform="translate(362 145.970849284301) scale(1.2863636363636364)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(149 155.5319599458596) scale(1.309090909090909)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(286 158.3015621926426) scale(1.3318181818181818)" fill="#235741"></use><use href="#_R_1l_" transform="translate(73 150.15275484070077) scale(1.3545454545454545)" fill="#41775a"></use><use href="#_R_1l_" transform="translate(210 167.33820509305866) scale(1.3772727272727274)" fill="#41775a"></use><path d="M0 170q97-17 185-3t215-9v24H0Z" fill="#d0ddc4"></path></svg></div>
+            </div>
+            <div class="eco-readout"><b id="scale-number">34 seconds</b><p id="scale-line">for one urban tree to absorb this much CO₂</p></div>
+            <div class="eco-basis" id="scale-basis">EasyAI assumes one urban tree absorbs 60 kg of CO₂ per year.</div>
+          </figure>
+        </div>
+      </section>
+
+      <section id="agents" class="slide paper" data-name="AI coding tools" data-color="#99c5ab" aria-labelledby="title-agents" hidden>
+        <div class="split">
+          <div class="copy">
+            <div class="eyebrow">AI coding tools</div>
+            <h2 id="title-agents">How much text did the coding tool use?</h2>
+            <p class="lead">EasyAI can count tokens from a saved Codex, Claude Code, or OpenCode v2 session. You choose whether to share the totals.</p>
+            <div class="segments agent-switch" role="group" aria-label="Choose what to show">
+              <button data-agent="0" aria-pressed="true">My report</button><button data-agent="1" aria-pressed="false">What gets shared</button>
+            </div>
+          </div>
+          <div class="terminal">
+            <div class="terminal-head"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>easyai-impact</span></div>
+            <div class="terminal-body" aria-live="polite">
+              <div id="agent-local">
+                <p class="code-label">Codex · example task</p>
+                <strong class="agent-total">15,000</strong><span class="agent-unit">tokens in this session</span>
+                <dl class="terminal-rows"><div><dt>Text sent to AI</dt><dd>12,400</dd></div><div><dt>Text written by AI</dt><dd>2,600</dd></div></dl>
+              </div>
+              <div id="agent-public" hidden>
+                <p class="code-label">Shared data · example</p>
+                <dl class="payload"><div><dt>Tool</dt><dd>Codex</dd></div><div><dt>Tokens sent</dt><dd>12,400</dd></div><div><dt>Tokens received</dt><dd>2,600</dd></div><div><dt>Date</dt><dd>2026-12-03</dd></div><div><dt>Report ID</dt><dd>Example ID</dd></div></dl>
+                <p class="terminal-note">Your conversation and code stay on your device.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="close-slide" class="slide finale" data-name="Try EasyAI" data-color="#b8ed97" aria-labelledby="title-close" hidden>
+        <div class="closing-copy">
+          <h2 id="title-close">Try it with<br>your own prompt</h2>
+          <p class="lead">Enter an AI prompt in EasyAI. Change one detail and see how the feedback changes.</p>
+          <a class="cta dark" id="open-analyzer" href="https://easyai-prompt-analyzer.vercel.app/" target="_blank" rel="noopener noreferrer">Open EasyAI <svg><use href="#external"/></svg></a>
+          <div class="closing-note">To score your prompt, connect your own TypeSafe API key.</div>
+        </div>
+        <div class="closing-mark" aria-hidden="true"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="pixel/terra.webp"><img src="pixel/terra.png" alt=""></picture></div>
+        <div class="funding"><img src="eu-cofunded-en.png" alt="Co-funded by the European Union"><button data-dialog="credits" aria-haspopup="dialog">About the project</button></div>
+      </section>
+    </main>
+
+    <footer class="controller" aria-label="Presentation controls">
+      <div class="counter"><b id="counter">01</b><span>/</span>07</div>
+      <nav id="progress" aria-label="Jump to a slide"></nav>
+      <span id="current-name" class="current-name">Start</span>
+      <div class="arrows"><button id="prev" class="arrow" aria-label="Previous slide" title="Previous slide (←)" disabled><svg><use href="#left"/></svg></button><button id="next" class="arrow forward" aria-label="Next slide" title="Next slide (→)"><svg><use href="#right"/></svg></button></div>
+    </footer>
+  </div>
+  <div id="announcement" class="sr" role="status"></div>
+
+  <dialog id="overview" aria-labelledby="overview-title">
+    <div class="modal-head"><h2 id="overview-title">Slides</h2><button class="icon-button dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div id="overview-list"></div>
+  </dialog>
+  <dialog id="model-notes" aria-labelledby="model-title">
+    <div class="modal-head"><h2 id="model-title">How the estimate works</h2><button class="icon-button dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div class="modal-copy">
+      <p>EasyAI adds the electricity used to process the prompt to the electricity used to generate the reply. The two rates come from modeled GPT-4o workloads.</p>
+      <p class="formula">Wh = (input tokens × 0.21 + output tokens × 0.60) / 1,000</p>
+      <p>This estimate assumes an ordinary, uncached text request. Actual electricity use depends on the model, hardware, and context length.</p>
+      <p>For cooling water, EasyAI uses a ratio of 0.26 mL per 0.24 Wh. For electricity-related emissions, it uses a US grid benchmark of 0.394 kg of CO₂ per kWh.</p>
+      <div class="source-links"><a href="https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use" target="_blank" rel="noopener noreferrer">Energy · Epoch AI ↗</a><a href="https://arxiv.org/html/2508.15734v1" target="_blank" rel="noopener noreferrer">Water · Google ↗</a><a href="https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references" target="_blank" rel="noopener noreferrer">CO₂ · EPA ↗</a></div>
+    </div>
+  </dialog>
+  <dialog id="credits" aria-labelledby="credits-title">
+    <div class="modal-head"><h2 id="credits-title">About EasyAI</h2><button class="icon-button dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div class="modal-copy"><p>EasyAI is an education project about AI and the resources it uses. Students and teachers from Germany, Italy, Spain, and Türkiye worked together on the project in Bergamo.</p><p lang="en">Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Education and Culture Executive Agency (EACEA). Neither the European Union nor EACEA can be held responsible for them.</p></div>
+  </dialog>
+  <script src="presentation/slides.js" defer></script>
+</body>
+</html>

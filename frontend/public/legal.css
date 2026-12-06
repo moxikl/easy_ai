@@ -1,36 +1,16 @@
-:root {
-    font: 100%/1.6 system-ui, sans-serif;
-    color: #30233f;
-    background: #f7f5ef;
-}
-body {
-    max-width: 46rem;
-    margin: 0 auto;
-    padding: 1.5rem clamp(1rem, 5vw, 3rem) 4rem;
-    overflow-wrap: anywhere;
-}
+@import url('pixel/theme.css');
+:root { color-scheme: dark; font-family: var(--display); line-height: 1.5; color: var(--ink); background: var(--desk); }
+body { max-width: 48rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 5vw, 3rem) 4rem; overflow-wrap: anywhere; }
 :lang(de) { hyphens: auto; }
-header, footer {
-    border-block-end: 1px solid #c9c1cb;
-    padding: 1rem 0;
-}
-footer {
-    margin-top: 3rem;
-    border-block: 1px solid #c9c1cb;
-}
-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .45rem 1.25rem;
-    margin-top: .5rem;
-}
-a { color: #573575; text-underline-offset: .16em; }
-a:focus-visible { outline: 3px solid #7450ac; outline-offset: 3px; }
-h1, h2, h3 { line-height: 1.2; }
-h1 { font-size: clamp(2rem, 6vw, 3rem); margin-bottom: .35rem; }
-h2 { margin-top: 2rem; }
-article + article { border-top: 1px solid #c9c1cb; margin-top: 3rem; padding-top: 1rem; }
-.language-title { font-size: clamp(2rem, 6vw, 3rem); }
-.status { padding: .8rem 1rem; border-inline-start: .25rem solid #80613d; background: #fff3dc; }
-dt { font-weight: 650; }
-dd { margin: .2rem 0 1rem; }
+header, footer { padding: 1rem 0; border-block-end: 2px solid var(--line); }
+header > strong { display: flex; align-items: center; gap: 9px; font: 400 var(--type-heading)/1.12 var(--heading-font); }
+header > strong::before { content: ''; width: 30px; height: 30px; background: url('pixel/globe.png') center / contain no-repeat; image-rendering: pixelated; }
+footer { margin-top: 3rem; border-top: 2px solid var(--line); }
+nav { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; margin-top: .5rem; }
+a { color: var(--aqua); text-underline-offset: .16em; } a:focus-visible { outline: 3px solid var(--gold); }
+h1,h2,h3,.language-title { font-weight: 400; line-height: 1.12; }
+h1,.language-title { font-size: var(--type-title); margin-bottom: .35rem; } h2,h3 { font-size: var(--type-heading); margin-top: 2rem; }
+body { font-size: var(--type-body); }
+article + article { border-top: 2px solid var(--line); margin-top: 3rem; padding-top: 1rem; }
+.status { padding: .8rem 1rem; border-left: 4px solid var(--gold); background: var(--surface); }
+dt { font-weight: 650; } dd { margin: .2rem 0 1rem; }

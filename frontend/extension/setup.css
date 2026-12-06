@@ -1,8 +1,4 @@
-@font-face { font-family: Bricolage; src: url(bricolage.woff2); font-weight: 200 800; font-display: swap; }
-* { box-sizing: border-box; }
-body { margin: 0; background: #f7f5ef; color: #30233f; font: 16px/1.45 Bricolage, system-ui, sans-serif; }
-header { display: flex; align-items: center; gap: 8px; max-width: 720px; margin: auto; padding: 20px; border-bottom: 1px solid #d6ccd9; }
-header strong { font-size: 21px; letter-spacing: -.05em; }
-header a { margin-left: auto; color: #594966; font-size: 14px; text-underline-offset: 3px; }
-main { width: min(460px, calc(100% - 28px)); margin: clamp(24px, 8vh, 76px) auto; border: 1px solid #766582; border-radius: 22px; background: #fffdf8; box-shadow: 0 4px 0 #e1d3eb; }
-:focus-visible { outline: 3px solid #7450ac; outline-offset: 3px; }
+header { display: flex; align-items: center; gap: 9px; max-width: 720px; margin: auto; padding: 18px; border-bottom: 2px solid var(--line); }
+header strong { font-size: 25px; }
+header a { margin-left: auto; font-size: 14px; }
+main { width: min(460px, calc(100% - 28px)); margin: clamp(24px, 8vh, 76px) auto; border: 2px solid var(--edge); background: var(--surface); box-shadow: var(--frame); }

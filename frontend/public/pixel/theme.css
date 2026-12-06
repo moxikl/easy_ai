@@ -1,0 +1,27 @@
+@import url('headings.css');
+@font-face {
+    font-family: 'Work Sans';
+    src: url('work-sans.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+:root {
+    --display: 'Work Sans', system-ui, sans-serif;
+    --type-title: clamp(2rem, 4.5vw, 3.5rem);
+    --type-heading: clamp(1.25rem, 2.2vw, 1.5rem);
+    --type-body: 0.9375rem;
+    --sky: #0e1828;
+    --desk: #101c2c;
+    --surface: #19293d;
+    --raised: #203349;
+    --deep: #101c2d;
+    --ink: #edf3ee;
+    --muted: #b0bfce;
+    --line: #3a5266;
+    --edge: #597187;
+    --mint: #b8ed97;
+    --aqua: #90d9ea;
+    --gold: #f0cb8e;
+    --shadow: #09121e;
+    --frame: 0 3px 0 var(--shadow);
+}

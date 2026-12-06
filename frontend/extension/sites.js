@@ -38,3 +38,11 @@ export const sites = {
 };
 // The 1.7.0 switches predate disclosure of automatic prompt transmission.
 export const siteKey = (host) => 'allow-prompt-analysis:' + host;
+
+export function hostPatterns(urls) {
+    return [...new Set(urls.map(value => {
+        const url = new URL(value);
+        // Firefox checks requests against the port-free patterns in the manifest.
+        return url.protocol + '//' + url.hostname + '/*';
+    }))];
+}

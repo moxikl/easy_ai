@@ -1,4 +1,6 @@
-import { visibleConversation } from './observe-reply';
+import healthyTree from '../public/pixel/tree.png';
+import bareTree from '../public/pixel/bare-tree.png';
+import { visibleConversation } from './observe-reply.js';
 
 const checks = {
     clarity: ['Goal', { clear: ['Clear', 'good'], vague: ['Unclear', 'open'], missing: ['Missing', 'fix'] }],
@@ -29,6 +31,12 @@ function reviewCard(result, chat, element) {
     const hero = element('div', 'verdict');
     hero.dataset.tone = verdict.tone;
     const head = element('div', 'verdict-head');
+    if (verdict.tone === 'good' || verdict.tone === 'fix') {
+        const tree = element('img', 'review-tree');
+        tree.src = verdict.tone === 'good' ? healthyTree : bareTree;
+        tree.alt = '';
+        head.append(tree);
+    }
     head.append(element('strong', '', verdict.title));
     if (verdict.detail) head.append(element('p', '', verdict.detail));
     const stub = element('div', 'verdict-stub');

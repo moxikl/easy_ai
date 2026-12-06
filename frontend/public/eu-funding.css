@@ -1,25 +1,17 @@
 .eu-funding {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+    gap: 6px 20px;
     box-sizing: border-box;
-    margin: 1rem auto;
-    padding: 1.25rem;
-    background: white;
-    color: #242424;
-    font: 14px/1.55 system-ui, sans-serif;
+    margin: 12px auto;
+    padding: 10px 14px;
+    background: #e4ece7;
+    color: #354a48;
+    font: var(--type-body, .9375rem)/1.35 var(--display, system-ui, sans-serif);
 }
-.eu-funding img {
-    display: block;
-    width: 224px;
-    max-width: 100%;
-    height: auto;
-}
-.eu-funding p {
-    flex: 1 1 22rem;
-    margin: 0;
-}
+.eu-funding img { display: block; width: 164px; max-width: 100%; height: auto; }
+.eu-funding p { flex: 1 1 24rem; margin: 0; }
 @media print {
-    .eu-funding { break-inside: avoid; }
+    .eu-funding { break-inside: avoid; background: white; color: #242424; }
 }

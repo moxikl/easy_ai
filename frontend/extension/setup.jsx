@@ -1,8 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
-import JevKeyForm from '../src/JevKeyForm';
-import { verifyJevKey } from '../src/jev-client';
-import { readKey, saveKey, forgetKey } from './jev-key';
+import JevKeyForm from '../src/shared/JevKeyForm.jsx';
+import { verifyJevKey } from '../src/shared/jev-client.js';
+import { readKey, saveKey, forgetKey } from './jev-key.js';
 
 export default function Setup({ initial }) {
     const [connected, setConnected] = useState(initial);

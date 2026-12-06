@@ -1,5 +1,9 @@
 EasyAI · Third-party notices for the website and browser extensions
 
+Work Sans is distributed under the SIL Open Font License 1.1. See pixel/work-sans-OFL.txt.
+
+Bitcount Prop Single is distributed under the SIL Open Font License 1.1. See pixel/OFL.txt.
+
 Map outlines on the Impact page use Natural Earth public domain data.
 https://www.naturalearthdata.com/about/terms-of-use/
 

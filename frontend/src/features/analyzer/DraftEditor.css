@@ -1,0 +1,34 @@
+.draft-editor { container-type: inline-size; }
+.draft-heading, .draft-heading h2, .editor-toolbar, .draft-controls, .draft-actions button,
+.mode-switch, .window-lights { display: flex; align-items: center; }
+.draft-heading, .editor-toolbar, .draft-controls { justify-content: space-between; }
+.draft-heading h2 { gap: 10px; }
+.draft-heading h2 svg { color: var(--mint); }
+.window-lights { gap: 4px; }
+.window-lights i { width: 5px; height: 5px; background: #688297; }
+.window-lights i:nth-child(2) { background: #8dafb4; } .window-lights i:last-child { background: #b6d59d; }
+.editor-body { flex: 1; display: flex; flex-direction: column; padding: 16px var(--panel-pad) 0; }
+.editor-toolbar { gap: 8px; margin-bottom: 12px; }
+.mode-switch { gap: 3px; background: var(--deep); border: 1px solid var(--line); padding: 3px; }
+.mode-switch button { background: transparent; padding: 5px 9px; border: 0; color: var(--muted); }
+.mode-switch button[aria-pressed=true] { color: var(--ink); background: #33475b; box-shadow: inset 0 1px #52667b; }
+.draft-count { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.draft-editor textarea {
+    flex: auto; width: 100%; min-height: 135px; padding: 12px; border: 2px solid #40576d;
+    border-radius: 0; background: var(--deep); color: var(--ink); resize: vertical; caret-color: var(--mint);
+}
+.draft-editor textarea::placeholder { color: #a3b2c2; }
+.draft-editor textarea:focus { outline: 2px solid var(--aqua); outline-offset: -2px; }
+.draft-controls { padding: 14px var(--panel-pad); flex-wrap: wrap; gap: 12px; }
+.draft-actions { margin-left: auto; }
+.draft-actions button { min-height: 40px; gap: 8px; white-space: nowrap; padding: 6px 12px; font-weight: 650; border: 2px solid #c9efaf; box-shadow: 0 3px #0a161c; }
+.draft-actions button:active:enabled { transform: translateY(2px); box-shadow: none; }
+.draft-disclosure, .draft-controls .error { flex: 1 0 100%; }
+.draft-disclosure { border-top: 1px solid var(--line); padding-top: 10px; color: var(--muted); }
+.jev-manage { padding: 0; border: 0; background: none; color: var(--aqua); text-decoration: underline; }
+@container (max-width: 470px) {
+    .draft-actions, .draft-actions button { width: 100%; justify-content: center; }
+}
+@container (max-width: 310px) {
+    .editor-toolbar { flex-wrap: wrap; }
+}

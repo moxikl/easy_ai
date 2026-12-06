@@ -1,5 +1,5 @@
-import { siteKey } from './sites.js';
-import { resources, validTokens } from '../src/resourceProfile.js';
+import { hostPatterns, siteKey } from './sites.js';
+import { resources, validTokens } from '../src/shared/resourceProfile.js';
 const api = globalThis.browser ?? globalThis.chrome;
 export const defaults = {
     collect: false,
@@ -13,11 +13,11 @@ export const defaults = {
     inputRate: 0,
     outputRate: 0,
 };
-export const getPrefs = async () => ({
+const getPrefs = async () => ({
     ...defaults,
     ...(await api.storage.local.get('preferences')).preferences,
 });
-export const dayMs = 86400000;
+const dayMs = 86400000;
 export async function history(action) {
     return navigator.locks.request('easyai-history', async () => {
         const p = await getPrefs();
@@ -37,15 +37,7 @@ export async function history(action) {
         return action(p, entries);
     });
 }
-const impactOrigins = [
-    ...new Set(
-        [EASYAI_COMMUNITY_URL, EASYAI_SITE_ORIGIN].map((value) => {
-            const url = new URL(value);
-            return url.protocol + '//' + url.hostname + '/*';
-        }),
-    ),
-];
-const impactAccess = { origins: impactOrigins };
+const impactAccess = { origins: hostPatterns([EASYAI_COMMUNITY_URL, EASYAI_SITE_ORIGIN]) };
 if (api.runtime.getManifest().browser_specific_settings?.gecko) {
     impactAccess.data_collection = ['technicalAndInteraction'];
 }

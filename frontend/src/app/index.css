@@ -1,0 +1,29 @@
+:root {
+    color-scheme: dark;
+    font-family: var(--display);
+    line-height: 1.45;
+    --section-gap: clamp(14px, 2vw, 24px);
+    --panel-pad: clamp(16px, 2vw, 28px);
+    color: var(--ink);
+    background: var(--desk);
+    font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, dl, dd, figure { margin: 0; }
+body { min-width: 280px; font-size: var(--type-body); }
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select, summary { cursor: pointer; }
+button:disabled { cursor: default; opacity: .63; }
+a { color: var(--aqua); text-underline-offset: .2em; }
+:is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--gold); outline-offset: 3px;
+}
+::selection { color: var(--deep); background: var(--mint); }
+h1, h2, h3, .brand { line-height: 1.12; font-weight: 400; }
+.brand, .banner-copy > p, .sample-title, .score-box > strong { font-family: var(--heading-font); }
+h1 { font-size: var(--type-title); }
+h2, h3 { font-size: var(--type-heading); }
+.sprite { display: inline-flex; align-items: center; justify-content: center; pointer-events: none; }
+.sprite img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.pixel-icon { flex: none; }

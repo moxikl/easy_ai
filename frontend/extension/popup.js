@@ -1,8 +1,8 @@
-import { readKey } from './jev-key';
-import { number, scaleCeiling } from '../src/impactScale';
-import { sites, siteKey } from './sites';
+import { readKey } from './jev-key.js';
+import { number, scaleCeiling } from '../src/shared/impactScale.js';
+import { hostPatterns, sites, siteKey } from './sites.js';
 
-import { history, setPreference, syncCommunity, requestImpactAccess } from './history';
+import { history, setPreference, syncCommunity, requestImpactAccess } from './history.js';
 
 const extension = globalThis.browser ?? globalThis.chrome;
 
@@ -17,19 +17,24 @@ async function initialize() {
         input.checked = settings[key] === true;
         input.addEventListener('change', async () => {
             input.disabled = true;
+            const enabled = input.checked;
+            const notice = document.querySelector('#notice');
             try {
-                const origins = ['https://' + host + '/*', new URL(EASYAI_API_URL).origin + '/*'];
-                if (input.checked && !(await extension.permissions.request({ origins }))) {
-                    throw new Error('Permission declined');
+                if (enabled) {
+                    const origins = hostPatterns(['https://' + host, EASYAI_API_URL, EASYAI_REVIEW_URL]);
+                    if (!(await extension.permissions.request({ origins }))) {
+                        input.checked = false;
+                        notice.textContent = 'Access was declined. ' + site.name + ' is still off.';
+                        return;
+                    }
                 }
-                await extension.storage.local.set({ [key]: input.checked });
-                document.querySelector('#notice').textContent = input.checked
+                await extension.storage.local.set({ [key]: enabled });
+                notice.textContent = enabled
                     ? 'Enabled. Refresh an already open chat if the score button is missing.'
                     : 'Inline analysis is off for ' + site.name + '.';
-            } catch {
-                input.checked = !input.checked;
-                document.querySelector('#notice').textContent =
-                    'Could not change this site. Check extension permissions and try again.';
+            } catch (error) {
+                input.checked = !enabled;
+                notice.textContent = 'Could not change ' + site.name + '. ' + error.message;
             } finally {
                 input.disabled = false;
             }
