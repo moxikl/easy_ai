@@ -10,7 +10,7 @@ EasyAI has a React website, a Manifest V3 browser extension, a FastAPI service, 
 | [`backend/community.py`](../backend/community.py) | Receipt validation, persistence, deduplication, and daily totals |
 | [`frontend/src/app/`](../frontend/src/app/) | Website routes, API configuration, and the extension bridge |
 | [`frontend/src/features/`](../frontend/src/features/) | Analyzer, reports, and community impact |
-| [`frontend/src/shared/`](../frontend/src/shared/) | Clients, resource profile, and presentation helpers used by the website and extension |
+| [`frontend/src/shared/`](../frontend/src/shared/) | Clients, resource profile, and display helpers used by the website and extension |
 | [`frontend/extension/`](../frontend/extension/) | Browser entry points, chat integration, local history, and contribution delivery |
 | [`frontend/scripts/`](../frontend/scripts/) | Browser and agent packaging, plus the deployment smoke check |
 | [`frontend/skills/easyai-impact/`](../frontend/skills/easyai-impact/) | Coding-agent helper and installation instructions |

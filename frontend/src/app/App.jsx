@@ -41,6 +41,7 @@ export default function App() {
                 <Route path="/community" element={<Community />} />
                 <Route path="/metrics" element={<Metrics />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/easyai-presentation.html" element={<Navigate to="/about" replace />} />
             </Routes>
             <footer className="site-footer">
                 <div className="wrap footer-inner">
@@ -56,7 +57,6 @@ export default function App() {
                         <a href="/privacy.html">Privacy policy / Datenschutz</a>
                         <a href="/disclaimer.html">Terms of use and estimates</a>
                         <Link to="/about#extension">Browser extension</Link>
-                        <a href="/easyai-presentation.html">Presentation</a>
                     </nav>
                 </div>
             </footer>

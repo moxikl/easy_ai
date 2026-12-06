@@ -12,6 +12,26 @@ const projectHeadings = `
     font-display: swap;
 }
 
+/* Use a double-storey g and a lowercase p with a descender. */
+@font-face {
+    font-family: 'Pix32';
+    src: url('work-sans.woff2') format('woff2');
+    font-weight: 400;
+    font-variation-settings: 'wght' 520;
+    font-display: swap;
+    size-adjust: 86%;
+    unicode-range: U+0067;
+}
+
+@font-face {
+    font-family: 'Pix32';
+    src: url('bitcount.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 85%;
+    unicode-range: U+0070;
+}
+
 :root {
     --heading-font: 'Pix32', 'Bitcount Prop Single', var(--display, system-ui, sans-serif);
 }
