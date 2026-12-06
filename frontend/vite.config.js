@@ -2,6 +2,8 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { devApi, devHost, devPort, loadEnvironment } from './config/environment.mjs';
 
+import { projectFont } from './config/project-font.mjs';
+
 const apiPrefix = '/easyai-api';
 
 function proxyTo(target) {
@@ -36,7 +38,7 @@ export default defineConfig(({ mode }) => {
     proxy[apiPrefix] = proxyTo(env.VITE_API_BASE_URL || devApi);
 
     return {
-        plugins: [react(), localDownloads],
+        plugins: [react(), projectFont(), localDownloads],
         server: { host: devHost, port: devPort, strictPort: true, proxy },
     };
 });

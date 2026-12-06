@@ -16,6 +16,8 @@ The development website runs at `http://127.0.0.1:4826` and proxies API requests
 
 For overrides, copy [the frontend example](frontend/.env.example) to `frontend/.env.development.local`. When changing the website port, change `VITE_SITE_ORIGIN` and pass the same port to `npm --prefix frontend run dev -- --port <port>`. Run `npm --prefix frontend run build:extensions -- --development` to rebuild without restarting Vite, then reload the unpacked extension.
 
+The website uses Pix32 when you place the project font at `frontend/public/pixel/Pix32.ttf`. A fresh checkout uses Bitcount Prop Single. The local font stays out of Git and the browser extension downloads.
+
 ## Checks
 
 Run these commands from the repository root after installing the dependencies in the quickstart:

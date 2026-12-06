@@ -21,6 +21,9 @@ __pycache__/
 /frontend/public/downloads/easyai-*.zip.*.tmp
 *.log
 
+# Local project font
+/frontend/public/pixel/Pix32.ttf
+
 # Editor and OS files
 .idea/
 .vscode/
