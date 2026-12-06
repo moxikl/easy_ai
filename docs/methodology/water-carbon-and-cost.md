@@ -1,6 +1,6 @@
 # Water, electricity emissions and cost
 
-These estimates use the [text inference energy model](EnergyUsageFromLLM.MD). They combine reference scenarios from different sources. The actual data centre, electricity mix, water source and tariff for a draft are unknown.
+These estimates use the [text inference energy model](electricity.md). They combine reference scenarios from different sources. The actual data centre, electricity mix, water source and tariff for a draft are unknown.
 
 | Quantity | Calculation | Scope |
 | --- | --- | --- |
