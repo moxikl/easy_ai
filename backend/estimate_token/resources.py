@@ -1,4 +1,4 @@
-"""Illustrative short-context text inference profile. See water-usage-and-cost.md."""
+"""Illustrative short-context text inference profile. See docs/methodology/water-carbon-and-cost.md."""
 
 PROFILE_ID = "text-inference-2025-v1"
 WH_PER_INPUT_TOKEN = (2.4 - 0.3) / 10_000

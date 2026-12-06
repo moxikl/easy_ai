@@ -7,9 +7,11 @@ from unittest.mock import AsyncMock, patch
 import httpx
 from fastapi.testclient import TestClient
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+test_dir = Path(__file__).resolve().parent
+sys.path[:0] = [str(test_dir), str(test_dir.parent / "backend")]
 import jev
 from server import app
+from jev_calibration import CASES
 
 
 class JevScoreTest(unittest.TestCase):
@@ -20,7 +22,7 @@ class JevScoreTest(unittest.TestCase):
 
     def test_decisions_to_score(self):
         cases = [
-            ("Сколько будет 2+2?", ("clear", "clear", "clear"), 1, "Excellent", 0),
+            ("Сколько будет 2+2?", ("clear", "clear", "clear"), .9, "Excellent", 0),
             ("Summarize [paste article]", ("clear", "missing", "clear"), 0.4, "Low", 1),
             ("Edit this", ("partial", "partial", "partial"), 0.5, "Average", 3),
             ("...", ("missing", "clear", "clear"), 0, "Very Low", 1),
@@ -29,6 +31,7 @@ class JevScoreTest(unittest.TestCase):
             with self.subTest(prompt=prompt):
                 answers = {name: {"choice": value} for name, value in zip(("goal", "inputs", "result"), choices)}
                 answers["focus"] = {"choice": "directed"}
+                answers["specificity"] = {"choice": "precise"}
                 with patch("jev.httpx.AsyncClient.post", new_callable=AsyncMock,
                            return_value=httpx.Response(200, json={"answers": answers})) as post:
                     response = self.client.post("/score", json={"prompt": prompt})
@@ -43,7 +46,8 @@ class JevScoreTest(unittest.TestCase):
 
     def test_paid_review_limit_is_per_key_and_expires(self):
         answers = {k: {"choice": v} for k, v in
-                   {"goal": "clear", "inputs": "clear", "result": "clear", "focus": "directed"}.items()}
+                   {"goal": "clear", "inputs": "clear", "result": "clear", "focus": "directed",
+                    "specificity": "precise"}.items()}
         with patch("jev.monotonic", return_value=100) as clock, patch(
             "jev.httpx.AsyncClient.post", new_callable=AsyncMock,
             return_value=httpx.Response(200, json={"answers": answers}),
@@ -65,6 +69,7 @@ class JevScoreTest(unittest.TestCase):
     def test_draft_report_scores_and_explains_fit_in_one_call(self):
         answers = {name: {"choice": "clear"} for name in ("goal", "inputs", "result")}
         answers["focus"] = {"choice": "directed"}
+        answers["specificity"] = {"choice": "precise"}
         answers["fit"] = {"choice": "calculator"}
         with patch("jev.httpx.AsyncClient.post",
                 new_callable=AsyncMock, return_value=httpx.Response(200, json={"answers": answers})) as post:
@@ -72,16 +77,17 @@ class JevScoreTest(unittest.TestCase):
         post.assert_awaited_once()
         self.assertEqual(response.status_code, 200)
         report = response.json()
-        self.assertEqual(report["score"], 1)
+        self.assertEqual(report["score"], .9)
         self.assertEqual(report["tips"], [])
-        self.assertEqual(len(report["findings"]), 4)
+        self.assertEqual(len(report["findings"]), 5)
         self.assertEqual(report["findings"][-1]["finding"], jev.FIT["calculator"])
 
     def test_extension_and_website_apply_the_same_goal_criterion(self):
         prompt = "make a pretty long text about the apple boy"
         for goal, expected in (("clear", "clear"), ("partial", "vague"), ("missing", "missing")):
             answers = {k: {"choice": v} for k, v in
-                       {"goal": goal, "inputs": "clear", "result": "partial", "fit": "ai", "focus": "directed"}.items()}
+                       {"goal": goal, "inputs": "clear", "result": "partial", "fit": "ai",
+                        "focus": "directed", "specificity": "subject_only"}.items()}
             with self.subTest(goal=goal), patch(
                 "jev.httpx.AsyncClient.post", new_callable=AsyncMock,
                 return_value=httpx.Response(200, json={"answers": answers}),
@@ -94,6 +100,7 @@ class JevScoreTest(unittest.TestCase):
                 clarity = next(f for f in panel.json()["findings"] if f["criterion"] == "clarity")
                 self.assertEqual(clarity["choice"], expected)
                 self.assertEqual(clarity["finding"], site.json()["findings"][0]["finding"])
+                self.assertEqual(panel.json()["score"], site.json()["score"])
 
     def test_first_suggestion_prioritizes_blockers_and_excludes_tool_fit(self):
         cases = [
@@ -105,7 +112,7 @@ class JevScoreTest(unittest.TestCase):
             ("missing", "missing", "missing", "unclear", 0, "State the task"),
         ]
         for goal, inputs, output, fit, score, title in cases:
-            choices = dict(goal=goal, inputs=inputs, result=output, fit=fit, focus="directed")
+            choices = dict(goal=goal, inputs=inputs, result=output, fit=fit, focus="directed", specificity="detailed")
             with self.subTest(choices=choices), patch("jev.decide", new_callable=AsyncMock,
                                                       return_value=(choices, 700)) as decide:
                 data = self.client.post("/review", json={"mode": "prompt", "text": "Test draft"}).json()
@@ -129,15 +136,15 @@ class JevScoreTest(unittest.TestCase):
                 self.assertEqual(report["verdict"], panel["verdict"])
                 self.assertTrue(report["tips"])
             decide.assert_not_awaited()
-            decide.return_value = (dict(goal="clear", inputs="clear", result="clear", focus="directed"), 400)
-            self.assertEqual(self.client.post("/score", json={"prompt": "1+1"}).json()["score"], 1)
+            decide.return_value = (dict(goal="clear", inputs="clear", result="clear", focus="directed", specificity="precise"), 400)
+            self.assertEqual(self.client.post("/score", json={"prompt": "1+1"}).json()["score"], .9)
             decide.return_value = (dict(clarity="clear", fit="ai", outcome="partial"), 400)
             self.assertEqual(self.client.post("/review", json={"text": "1", "mode": "session"}).json()["mode"], "session")
             self.assertEqual(decide.await_count, 2)
 
     def test_competing_explanations_reduce_goal_credit_once(self):
         for focus, expected in (("unspecified_layer", 0.8), ("directed", 1.0)):
-            choices = dict(goal="clear", inputs="clear", result="clear", fit="ai", focus=focus)
+            choices = dict(goal="clear", inputs="clear", result="clear", fit="ai", focus=focus, specificity="detailed")
             with self.subTest(focus=focus), patch("jev.decide", new_callable=AsyncMock,
                                                   return_value=(choices, 700)) as decide:
                 data = self.client.post("/review", json={"text": "Explain the system", "mode": "prompt"}).json()
@@ -154,15 +161,13 @@ class JevScoreTest(unittest.TestCase):
         cases = [
             ("1", 0, 0),
             ("а вот как вот эти работают 1 и нолики в компутере, я не помню особо", .4, .85),
-            ("Объясни на примере числа 5, как записывают числа нулями и единицами.", .95, 1),
-            ("Что такое бит?", .95, 1),
+            ("Объясни на примере числа 5, как записывают числа нулями и единицами.", .75, .95),
             ("How do those zeroes and ones in a computer work again?", .4, .85),
-            ("Give me a quick overview of how computers use bits.", .95, 1),
-            ("Write a long story about a child who lives inside a clock. Surprise me.", .95, 1),
-            ("3+4", .95, 1),
+            ("Give me a quick overview of how computers use bits.", .75, .95),
+            ("Write a long story about a child who lives inside a clock. Surprise me.", .75, .95),
             ("Which one should I buy?", 0, .8),
-            ("Summarize this article in five bullets: [paste article]", 0, .4),
         ]
+        cases.extend((draft, low / 100, high / 100) for _, draft, low, high in CASES)
         self.client.headers["Authorization"] = "Bearer " + os.environ["TYPESAFE_API_KEY"]
         for prompt, minimum, maximum in cases:
             with self.subTest(prompt=prompt):
@@ -171,8 +176,23 @@ class JevScoreTest(unittest.TestCase):
                 data = response.json()
                 self.assertLessEqual(minimum, data["score"], data["verdict"])
                 self.assertLessEqual(data["score"], maximum, data["verdict"])
-                if maximum < 1:
+                if maximum <= .85:
                     self.assertTrue(data["tips"])
+
+    def test_specificity_limits_even_when_all_readiness_checks_pass(self):
+        cases = (("bare", 30), ("subject_only", 55), ("guided", 75), ("precise", 90), ("detailed", 100))
+        for tier, ceiling in cases:
+            choices = dict(goal="clear", inputs="clear", result="clear", focus="directed", specificity=tier)
+            with self.subTest(tier=tier), patch("jev.decide", new_callable=AsyncMock, return_value=(choices, 700)):
+                data = self.client.post("/score", json={"prompt": "A test draft"}).json()
+                self.assertEqual(round(data["score"] * 100), ceiling)
+                if ceiling < 100:
+                    self.assertIn(f"{ceiling}/100", data["score_note"])
+                if ceiling <= 75:
+                    self.assertEqual(data["tips"][0], data["verdict"]["detail"])
+                    self.assertEqual(data["verdict"]["tone"], "open")
+                else:
+                    self.assertEqual(data["tips"], [])
 
     def test_unavailable_or_incomplete_jev(self):
         with patch("jev.httpx.AsyncClient.post",
