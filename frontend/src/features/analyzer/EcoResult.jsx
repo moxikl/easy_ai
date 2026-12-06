@@ -11,9 +11,9 @@ function draftValue(value, unit) {
 }
 
 const receiptMessages = {
-    absent: 'To include this report in Impact, enable the EasyAI extension on this site.',
-    pending: 'Sending usage estimates to Impact…',
-    off: 'To share this report, enable Community totals and grant site access in the extension.',
+    absent: null,
+    pending: null,
+    off: null,
     sent: 'This report is included in Impact.',
     queued: 'Your extension queued this estimate and will retry delivery.',
     failed: 'Impact could not confirm this report.',
@@ -57,13 +57,12 @@ function ReportReceipt({ id, day, analysis }) {
             document.removeEventListener('easyai:receipt', receive);
         };
     }, [id, day, analysis, attempt]);
-    if (!id) return null;
+    if (!id || !receiptMessages[status]) return null;
     return (
         <p role="status">
             {receiptMessages[status]}{' '}
-            {status === 'absent' && <Link to="/about#extension">Set up the extension</Link>}{' '}
-            {['failed', 'queued', 'off'].includes(status) && (
-                <button onClick={() => setAttempt((a) => a + 1)}>Retry</button>
+            {status === 'failed' && (
+                <button onClick={() => setAttempt((a) => a + 1)}>Retry sharing with Impact</button>
             )}{' '}
             <Link to="/community">View Impact</Link>
         </p>

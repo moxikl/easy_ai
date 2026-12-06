@@ -12,7 +12,7 @@ const projectHeadings = `
     font-display: swap;
 }
 
-/* Use a double-storey g and a lowercase p with a descender. */
+/* Use a double-storey g and lowercase p and q with descenders. */
 @font-face {
     font-family: 'Pix32';
     src: url('work-sans.woff2') format('woff2');
@@ -20,7 +20,7 @@ const projectHeadings = `
     font-variation-settings: 'wght' 520;
     font-display: swap;
     size-adjust: 86%;
-    unicode-range: U+0067;
+    unicode-range: U+0067, U+0071;
 }
 
 @font-face {
