@@ -2,6 +2,8 @@ import { composerLayout, composerTheme } from './composer-layout.js';
 import { createJevPanel } from './jev-panel.js';
 import { sites, siteKey } from './sites.js';
 import { chipLabel, createWaterMeter, element, renderSentReport } from './inline-report.js';
+import workSans from '../public/pixel/work-sans.woff2';
+import bitcount from '../public/pixel/bitcount.woff2';
 import styles from './inline.css';
 import globe from '../public/pixel/globe.png';
 import { observeReply } from './observe-reply.js';
@@ -333,6 +335,15 @@ function connectToPage() {
     // session and its send listeners, even while the site toggle is off.
     if (globalThis.easyaiInlineDocument === document) return;
     globalThis.easyaiInlineDocument = document;
+
+    // Shadow trees resolve font faces through the owner document.
+    for (const face of [
+        new FontFace('EasyAI Work Sans', workSans, { weight: '100 900' }),
+        new FontFace('EasyAI Bitcount', bitcount, { weight: '400 700' }),
+        new FontFace('EasyAI Pix32', 'local("Pix32PixelFont"), local("Pix32")'),
+        new FontFace('EasyAI Pix32', workSans, { unicodeRange: 'U+0067,U+0071', sizeAdjust: '86%', variationSettings: '"wght" 520' }),
+        new FontFace('EasyAI Pix32', bitcount, { unicodeRange: 'U+0070', sizeAdjust: '85%' }),
+    ]) document.fonts.add(face);
 
     // Firefox unloads the old content script on update but leaves its DOM behind.
     for (const previous of document.querySelectorAll('[data-easyai-inline]')) previous.remove();

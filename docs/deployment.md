@@ -33,6 +33,10 @@ Run `npm --prefix frontend ci` once, then `npm --prefix frontend run build` for 
 | Production ZIP downloads | `frontend/dist/downloads/` |
 | Local extension and agent ZIPs | `frontend/extension-dist/downloads/` after the development build |
 
+The extension ZIPs from GitHub Actions use the quickstart website at `http://127.0.0.1:4826` and API at `http://127.0.0.1:8000`. Start the API before reviewing a prompt. For other users, distribute the ZIPs from your Docker deployment, which use its HTTPS address.
+
+Headings use Pix32 when installed on the device and otherwise use the bundled Bitcount font. Work Sans supplies the interface text. A private website build can also load Pix32 from `frontend/public/pixel/Pix32.ttf`. Public extension ZIPs include the open-license fonts.
+
 The agent ZIP bundles the helper for Codex CLI, Claude Code, and OpenCode v2 exports. Sharing requires an explicit `--share API_BASE`. The website publishes the download and setup instructions in **About → Bring your coding agent**.
 
 ## Release checks

@@ -1,7 +1,7 @@
 {
   "name": "easyai-prompt-analyzer",
   "private": true,
-  "version": "1.8.1",
+  "version": "1.8.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,7 +16,6 @@
     "test:packages": "node --test tests/extension-packages.check.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "gpt-tokenizer": "^3.4.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

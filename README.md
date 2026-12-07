@@ -44,6 +44,8 @@ Run the quickstart to build both extensions, then load one:
 | Chrome | Open `chrome://extensions`, enable **Developer mode**, and use **Load unpacked** with `frontend/extension-dist/chrome`. |
 | Firefox 140+ | Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `frontend/extension-dist/firefox/manifest.json`. Firefox removes the add-on on restart. |
 
+The **easyai-downloads** artifact from a successful GitHub Actions run contains both browser ZIPs configured for the local API in the quickstart. For a shared installation, use the ZIPs served by your [Docker deployment](docs/deployment.md#docker-compose).
+
 Open the toolbar popup, connect Jev, and enable the supported chat sites you use. Refresh any open chat after changing site access. The website's **About** page links to the ZIPs for both browsers and to the coding-agent helper.
 
 ## Documentation

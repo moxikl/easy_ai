@@ -23,7 +23,7 @@ for (const browser of ['chrome', 'firefox']) {
             ...Object.values(manifest.icons),
             ...manifest.content_scripts.flatMap(entry => entry.js),
         ];
-        for (const name of [...entryPoints, ...legalFiles, 'setup.html', 'pixel/bitcount.woff2']) {
+        for (const name of [...entryPoints, ...legalFiles, 'setup.html', 'pixel/bitcount.woff2', 'pixel/work-sans.woff2']) {
             assert.ok(files[name], name + ' is missing');
         }
         for (const name of ['setup.html', 'popup.html', 'dashboard.html']) {
@@ -33,6 +33,7 @@ for (const browser of ['chrome', 'firefox']) {
                 assert.ok(files[asset], name + ' references missing ' + asset);
             }
         }
+        assert.match(strFromU8(files['pixel/headings.css']), /local\('Pix32PixelFont'\)/);
         assert.ok(!Object.keys(files).some(name => /pix32/i.test(name)));
     });
 }

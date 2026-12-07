@@ -20,7 +20,7 @@
     --water-ink: #295e72;
     color-scheme: light;
     display: inline-flex; align-items: center;
-    color: var(--ink); font: 14px/1.4 system-ui, sans-serif;
+    color: var(--ink); font: 14px/1.4 'EasyAI Work Sans', system-ui, sans-serif;
     direction: ltr; text-align: left;
 }
 .widget[data-theme=dark] {
@@ -93,7 +93,7 @@ button:disabled { cursor: default; }
     overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
 }
 .review-head, .sent-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.jev-brand { display: inline-flex; align-items: center; gap: 7px; font: 700 22px/1 ui-monospace, monospace; line-height: 1; letter-spacing: -1.2px; padding-left: 2px; }
+.jev-brand { display: inline-flex; align-items: center; gap: 7px; font: 400 22px/1 'EasyAI Pix32', 'EasyAI Bitcount', monospace; line-height: 1; letter-spacing: -1.2px; padding-left: 2px; }
 .review-modes {
     display: grid; grid-template-columns: repeat(2, 1fr); isolation: isolate;
     position: relative; padding: 3px; border: 1px solid var(--edge);
@@ -158,7 +158,7 @@ button:disabled { cursor: default; }
 }
 .verdict-seal { background: var(--tone); color: var(--seal-ink); transform: none; animation: none; box-shadow: 3px 3px #101b25; }
 .verdict-seal b { font-size: 23px; line-height: 1; letter-spacing: -1.2px; font-weight: 760; font-variant-numeric: tabular-nums; }
-.verdict-seal small { margin-top: 1px; font: 600 9px/1.1 system-ui, sans-serif; letter-spacing: .3px; }
+.verdict-seal small { margin-top: 1px; font: 600 9px/1.1 'EasyAI Work Sans', system-ui, sans-serif; letter-spacing: .3px; }
 .verdict-seal .seal-symbol { font-size: 27px; }
 .tool-tip { padding: 8px 10px; margin: 0 0 10px; background: var(--inset); border-radius: 4px; color: var(--ink); font-size: 12px; }
 .check-strip { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 14px 0; }

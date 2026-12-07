@@ -50,10 +50,10 @@ function serviceUrl(value, base, label) {
 function buildConfiguration(development) {
     const mode = development ? 'development' : 'production';
     const env = loadEnvironment(mode);
-    const hostname = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'easyai-prompt-analyzer.vercel.app';
-    const defaultOrigin = development ? 'http://' + devHost + ':' + devPort : 'https://' + hostname;
-    const site = new URL(env.VITE_SITE_ORIGIN || defaultOrigin);
-    const api = serviceUrl(env.VITE_API_BASE_URL || (development ? devApi : '/api'), site, 'analysis');
+    const hostedOrigin = env.VITE_SITE_ORIGIN || (!development && process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '');
+    const site = new URL(hostedOrigin || 'http://' + devHost + ':' + devPort);
+    const api = serviceUrl(env.VITE_API_BASE_URL || (hostedOrigin && !development ? '/api' : devApi), site, 'analysis');
     const review = serviceUrl((development && env.JEV_DEV_API) || api.href, site, 'Jev review');
     const community = serviceUrl((development && env.COMMUNITY_DEV_API) || api.href, site, 'community');
     return { mode, site, api, review, community };
@@ -90,7 +90,7 @@ async function bundleScripts({ mode, site, api, review, community }) {
         target: ['chrome109', 'firefox140'],
         outdir: 'out',
         write: false,
-        loader: { '.css': 'text', '.png': 'dataurl' },
+        loader: { '.css': 'text', '.png': 'dataurl', '.woff2': 'binary' },
         define: {
             'process.env.NODE_ENV': JSON.stringify(mode),
             EASYAI_SITE_ORIGIN: JSON.stringify(site.origin),
@@ -117,14 +117,11 @@ async function extensionAssets() {
         pages[name] = strToU8(html.replace(placeholder, footer));
     }
 
-    const fontDir = path.join(frontendRoot, 'node_modules/@fontsource-variable/bricolage-grotesque');
     return {
         ...pages,
         ...await readFiles(extensionDir, ['appearance.css', 'setup.css', 'popup.css', 'dashboard.css', 'icon48.png', 'icon128.png']),
         ...await readFiles(publicDir, ['pixel/night-valley.png']),
         'jev-form.css': await readFile(path.join(frontendRoot, 'src/shared/JevSetup.css')),
-        'bricolage.woff2': await readFile(path.join(fontDir, 'files/bricolage-grotesque-latin-wght-normal.woff2')),
-        'font-license.txt': await readFile(path.join(fontDir, 'LICENSE')),
     };
 }
 
