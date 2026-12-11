@@ -14,3 +14,17 @@ body { font-size: var(--type-body); }
 article + article { border-top: 2px solid var(--line); margin-top: 3rem; padding-top: 1rem; }
 .status { padding: .8rem 1rem; border-left: 4px solid var(--gold); background: var(--surface); }
 dt { font-weight: 650; } dd { margin: .2rem 0 1rem; }
+.contact-form { max-width: 36rem; margin-top: 1.5rem; }
+.contact-form label { display: grid; gap: .35rem; margin-bottom: 1rem; }
+.contact-form :is(input, textarea, button) {
+    box-sizing: border-box;
+    border: 2px solid var(--line);
+    padding: .65rem .8rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+}
+.contact-form textarea { resize: vertical; }
+.contact-form button { border-color: var(--aqua); color: var(--aqua); cursor: pointer; }
+.contact-form button:disabled { opacity: .6; cursor: wait; }
+.contact-form :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }

@@ -156,6 +156,10 @@ const [scripts, assets, legal, skill] = await Promise.all([
     readFiles(publicDir, notices),
     readFiles(path.join(frontendRoot, 'skills/easyai-impact'), ['SKILL.md', 'scripts/impact.py']),
 ]);
+const contactUrl = new URL('/contact.html', configuration.site);
+legal['impressum.html'] = strToU8(legal['impressum.html'].toString('utf8').replaceAll(
+    'href="contact.html"', () => 'href="' + contactUrl.href + '"',
+));
 await mkdir(downloads, { recursive: true });
 
 const skillFiles = {

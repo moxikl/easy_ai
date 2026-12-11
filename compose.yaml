@@ -18,6 +18,9 @@ services:
     restart: unless-stopped
     environment:
       COMMUNITY_DATABASE_URL: postgresql://easyai:${DB_PASSWORD}@db/easyai
+      CONTACT_SMTP_URL: ${CONTACT_SMTP_URL:-}
+      CONTACT_FROM: ${CONTACT_FROM:-}
+      CONTACT_TO: ${CONTACT_TO:-}
     depends_on:
       db:
         condition: service_healthy

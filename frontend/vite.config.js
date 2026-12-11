@@ -6,11 +6,11 @@ import { projectFont } from './config/project-font.mjs';
 
 const apiPrefix = '/easyai-api';
 
-function proxyTo(target) {
+function proxyTo(target, prefix = apiPrefix) {
     return {
         target,
         changeOrigin: true,
-        rewrite: path => path.slice(apiPrefix.length),
+        rewrite: path => path.slice(prefix.length),
     };
 }
 
@@ -36,6 +36,7 @@ export default defineConfig(({ mode }) => {
         proxy['/easyai-api/community'] = proxyTo(env.COMMUNITY_DEV_API);
     }
     proxy[apiPrefix] = proxyTo(env.VITE_API_BASE_URL || devApi);
+    proxy['/api/contact'] = proxyTo(env.VITE_API_BASE_URL || devApi, '/api');
 
     return {
         plugins: [react(), projectFont(), localDownloads],

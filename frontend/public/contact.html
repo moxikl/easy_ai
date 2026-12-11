@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kontakt · EasyAI</title>
+    <link rel="stylesheet" href="legal.css">
+    <script type="module" src="contact.js"></script>
+</head>
+<body>
+    <header>
+        <strong>EasyAI</strong>
+        <nav aria-label="Rechtliches">
+            <a href="impressum.html">Impressum</a>
+            <a href="privacy.html#de">Datenschutz</a>
+        </nav>
+    </header>
+    <main>
+        <h1>Kontakt <span lang="en">/ Contact</span></h1>
+        <form class="contact-form" method="post" action="/api/contact" hidden>
+            <label>
+                Deine E-Mail-Adresse <span lang="en">/ Your email</span>
+                <input type="email" name="email" autocomplete="email" required maxlength="254">
+            </label>
+            <label>
+                Nachricht <span lang="en">/ Message</span>
+                <textarea name="message" rows="6" required maxlength="4000"></textarea>
+            </label>
+            <div hidden>
+                <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <p><a href="privacy.html#contact-de">Datenschutz zum Kontaktformular</a> ·
+                <a href="privacy.html#contact-en" lang="en">Contact form privacy</a></p>
+            <button type="submit">Senden <span lang="en">/ Send</span></button>
+            <p role="status" class="contact-status" hidden>
+                <span></span><br><span lang="en"></span>
+            </p>
+        </form>
+        <noscript>
+            <p>Aktiviere JavaScript für das Kontaktformular oder nutze die <a href="impressum.html#provider">Postanschrift</a>.</p>
+            <p lang="en">Enable JavaScript for the contact form or use the <a href="impressum.html#provider">postal address</a>.</p>
+        </noscript>
+    </main>
+</body>
+</html>

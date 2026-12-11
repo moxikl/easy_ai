@@ -5,11 +5,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, StringConstraints
 
 from community import community_lifespan, router as community_router
+from contact import router as contact_router
 from estimate_token.estimate import calculate_ewk_dto
 from jev import personal_key, router as jev_router, score_prompt
 
 app = FastAPI(lifespan=community_lifespan)
 app.include_router(community_router)
+app.include_router(contact_router)
 app.include_router(jev_router)
 
 app.add_middleware(

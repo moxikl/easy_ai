@@ -22,6 +22,18 @@ For Vercel, use separate projects rooted at `backend/` and `frontend/`. Set `COM
 
 The website expects a same-origin `/api` proxy by default. To point a build directly at a separate HTTPS API, set `VITE_API_BASE_URL` and configure the allowed website origin in [the API app](../backend/server.py). Set `VITE_SITE_ORIGIN` to the public website origin for the extension downloads. A separate collection service can use `backend/community_server.py` with `backend/requirements-community.txt`.
 
+## Contact form delivery
+
+The form submits to `/api/contact` on the website. Keep the same-origin rewrite to the FastAPI app and set the variables below on the backend. For Docker Compose use `.env.vps`. For Vercel set them in the backend project's environment.
+
+| Variable | Value |
+| --- | --- |
+| `CONTACT_SMTP_URL` | Authenticated relay URL. Use `smtp://user:password@relay.example.org:587` for STARTTLS or `smtps://user:password@relay.example.org:465` for implicit TLS. URL-encode special characters in the credentials. |
+| `CONTACT_FROM` | Sender address authorized by the relay. |
+| `CONTACT_TO` | The operator's private receiving address. |
+
+After redeploying, submit a test message at `/contact.html` and check the receiving inbox. Replies go to the visitor’s address via the Reply-To header. Use the site origin when building the extension and agent downloads so their Impressum links lead to the deployed form.
+
 ## Build outputs
 
 Run `npm --prefix frontend ci` once, then `npm --prefix frontend run build` for a production build.
